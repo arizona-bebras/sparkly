@@ -1,13 +1,19 @@
 <script setup lang="ts">
-defineProps<{ value: string; label: string; detail: string }>()
+defineProps<{ min: number; max: number; label: string; detail: string }>()
 </script>
 
 <template>
-  <article class="sp-metric">
-    <div class="sp-metric-value sp-mono">{{ value }}</div>
+  <div class="sp-metric">
     <div>
-      <h2>{{ label }}</h2>
+      <h3>{{ label }}</h3>
       <p>{{ detail }}</p>
     </div>
-  </article>
+    <span class="sr-only">{{ min }}–{{ max }}%</span>
+    <div class="sp-range-track" aria-hidden="true">
+      <div class="sp-range-fill" :style="{ '--range-start': min + '%', '--range-size': (max - min) + '%' }">
+        <span class="sp-mono">{{ min }}%</span>
+        <span class="sp-mono">{{ max }}%</span>
+      </div>
+    </div>
+  </div>
 </template>

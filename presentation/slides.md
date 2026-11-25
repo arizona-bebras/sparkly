@@ -199,15 +199,18 @@ class: sp-device-slide
 
 <p class="sp-intro">После перезагрузки Sparkly фиксирует сбой; причину проверяет инженер.</p>
 
-<div class="sp-timeline-heading"><span class="sp-mono">ESP32-017</span><span class="sp-meta">Демонстрационный сценарий</span></div>
-<ol class="sp-timeline">
-  <li><time class="sp-mono">12:41:08</time><h2>Предупреждение</h2><p>Агент сообщает о низком напряжении питания.</p></li>
-  <li><time class="sp-mono">12:41:09</time><h2>Перезагрузка</h2><p>Агент передаёт факт внеплановой перезагрузки после запуска.</p></li>
-  <li><span class="sp-mono sp-time">После приёма</span><h2>Инцидент</h2><p>Sparkly привязывает критическое событие к устройству.</p></li>
-  <li><span class="sp-mono sp-time">При разборе</span><h2>Проверка причины</h2><p>Инженер сверяет события и проверяет гипотезу о сбое питания.</p></li>
-</ol>
+<div class="sp-incident-layout">
+  <IncidentTimeline />
+  <section class="sp-incident-followup">
+    <h2>Что происходит дальше</h2>
+    <ol class="sp-incident-steps">
+      <li><h3>Инцидент</h3><p>Получив сообщение о перезагрузке, Sparkly привязывает критическое событие к устройству.</p></li>
+      <li><h3>Проверка причины</h3><p>Инженер сверяет события и проверяет гипотезу о сбое питания.</p></li>
+    </ol>
+  </section>
+</div>
 
-<DeckFooter note="Порядок событий помогает выдвинуть гипотезу, но не доказывает причину" />
+<DeckFooter note="Демонстрационный сценарий · порядок событий не доказывает причину сбоя" />
 
 ---
 
