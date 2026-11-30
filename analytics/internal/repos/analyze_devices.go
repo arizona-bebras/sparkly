@@ -115,21 +115,15 @@ func (r *AnalyzeDeviceRepo) logFrameToDomain(f frameRow) domain.StackFrame {
 }
 
 func (r *AnalyzeDeviceRepo) logToDomain(l logRow) (domain.Log, error) {
-	var bootID *uuid.UUID
+	var bootID *string
 	if l.BootID.Valid {
-		inMemBootID, err := uuid.Parse(l.BootID.String)
-		if err != nil {
-			return domain.Log{}, fmt.Errorf("failed to parse boot_id in log row: %w", err)
-		}
+		inMemBootID := l.BootID.String
 		bootID = &inMemBootID
 	}
 
-	var buildID *uuid.UUID
+	var buildID *string
 	if l.BuildID.Valid {
-		inMemBuildID, err := uuid.Parse(l.BuildID.String)
-		if err != nil {
-			return domain.Log{}, fmt.Errorf("failed to parse build_id in log row: %w", err)
-		}
+		inMemBuildID := l.BuildID.String
 		buildID = &inMemBuildID
 	}
 
@@ -164,12 +158,9 @@ func (r *AnalyzeDeviceRepo) logsCountToDomain(row logsCountRow) domain.LogsCount
 }
 
 func (r *AnalyzeDeviceRepo) bootToDomain(b bootRow) (domain.Boot, error) {
-	var buildID *uuid.UUID
+	var buildID *string
 	if b.BuildID.Valid {
-		inMemBuildID, err := uuid.Parse(b.BuildID.String)
-		if err != nil {
-			return domain.Boot{}, fmt.Errorf("failed to parse build_id in boot row: %w", err)
-		}
+		inMemBuildID := b.BuildID.String
 		buildID = &inMemBuildID
 	}
 
@@ -191,21 +182,15 @@ func (r *AnalyzeDeviceRepo) bootToDomain(b bootRow) (domain.Boot, error) {
 }
 
 func (r *AnalyzeDeviceRepo) crashToDomain(c crashRow) (domain.Crash, error) {
-	var bootID *uuid.UUID
+	var bootID *string
 	if c.BootID.Valid {
-		inMemBootID, err := uuid.Parse(c.BootID.String)
-		if err != nil {
-			return domain.Crash{}, fmt.Errorf("failed to parse boot_id in crash row: %w", err)
-		}
+		inMemBootID := c.BootID.String
 		bootID = &inMemBootID
 	}
 
-	var buildID *uuid.UUID
+	var buildID *string
 	if c.BuildID.Valid {
-		inMemBuildID, err := uuid.Parse(c.BuildID.String)
-		if err != nil {
-			return domain.Crash{}, fmt.Errorf("failed to parse build_id in crash row: %w", err)
-		}
+		inMemBuildID := c.BuildID.String
 		buildID = &inMemBuildID
 	}
 

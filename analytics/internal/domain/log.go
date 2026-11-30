@@ -27,7 +27,7 @@ func LogLevelFromString(s string) LogLevel {
 	case "INFO", "info":
 		return INFO
 	case "WARN", "warn":
-		return INFO
+		return WARN
 	case "ERROR", "error":
 		return ERROR
 	case "FATAL", "fatal":
@@ -47,8 +47,8 @@ type StackFrame struct {
 type Log struct {
 	ParkID      uuid.UUID
 	DeviceID    uuid.UUID
-	BootID      *uuid.UUID
-	BuildID     *uuid.UUID
+	BootID      *string
+	BuildID     *string
 	LogLevel    LogLevel
 	Message     string
 	Timestamp   time.Time

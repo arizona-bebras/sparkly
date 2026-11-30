@@ -10,7 +10,7 @@ type Boot struct {
 	ID              string
 	DeviceID        uuid.UUID
 	ReceivedAt      time.Time
-	BuildID         *uuid.UUID
+	BuildID         *string
 	Diagnostics     []string
 	ResetReason     string
 	FirmwareVersion string

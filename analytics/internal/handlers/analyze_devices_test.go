@@ -16,9 +16,9 @@ func TestDeviceDetailsDomainToPB(t *testing.T) {
 	now := time.Date(2026, time.November, 27, 12, 30, 0, 0, time.UTC)
 	deviceID := uuid.MustParse("11111111-1111-1111-1111-111111111111")
 	parkID := uuid.MustParse("22222222-2222-2222-2222-222222222222")
-	buildID := uuid.MustParse("33333333-3333-3333-3333-333333333333")
+	buildID := "not-uuid-build-id"
 	groupID := uuid.MustParse("44444444-4444-4444-4444-444444444444")
-	bootID := uuid.MustParse("55555555-5555-5555-5555-555555555555")
+	bootID := "not-uuid-boot-id"
 	fileName := "src/main.c"
 	reason := "hard_fault"
 
@@ -77,7 +77,7 @@ func TestDeviceDetailsDomainToPB(t *testing.T) {
 			IssueID:  "issue-1",
 			ParkID:   parkID,
 			DeviceID: deviceID,
-			BuildID:  buildID.String(),
+			BuildID:  buildID,
 			GroupIDs: []uuid.UUID{groupID},
 			CauseLog: &domain.Log{
 				ParkID:    parkID,
@@ -100,8 +100,8 @@ func TestDeviceDetailsDomainToPB(t *testing.T) {
 		MLInsights: &domain.MLInsights{},
 	}
 
-	buildIDStr := buildID.String()
-	bootIDStr := bootID.String()
+	buildIDStr := buildID
+	bootIDStr := bootID
 	want := &pb.AnalyzeDeviceResponse{
 		DeviceId: deviceID.String(),
 		Metrics: []*pb.Metric{{
@@ -157,7 +157,7 @@ func TestDeviceDetailsDomainToPB(t *testing.T) {
 			IssueId:  "issue-1",
 			ParkId:   parkID.String(),
 			DeviceId: deviceID.String(),
-			BuildId:  buildID.String(),
+			BuildId:  buildID,
 			GroupIds: []string{groupID.String()},
 			CauseLog: &pb.Log{
 				DeviceId:  deviceID.String(),

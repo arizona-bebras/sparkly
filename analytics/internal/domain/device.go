@@ -34,8 +34,8 @@ type Crash struct {
 	ParkID      uuid.UUID
 	DeviceID    uuid.UUID
 	ReceivedAt  time.Time
-	BootID      *uuid.UUID
-	BuildID     *uuid.UUID
+	BootID      *string
+	BuildID     *string
 	Diagnostics []string
 	StackFrames []StackFrame
 	Reason      *string
