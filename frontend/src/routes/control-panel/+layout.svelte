@@ -1,5 +1,6 @@
 <script lang="ts">
   import { page } from '$app/state';
+  import type { LayoutProps } from './$types';
   import { ChevronRight } from '@lucide/svelte';
   import { createQuery } from '@tanstack/svelte-query';
   import { client } from '$proto';
@@ -8,7 +9,7 @@
   import ThemeControl from '$lib/components/entities/sidebar/ThemeControl.svelte';
   import { consoleSection } from '$lib/components/entities/sidebar/console-navigation.js';
 
-  let { children } = $props();
+  let { children, data }: LayoutProps = $props();
 
   const parkId = $derived(page.params.park_id ?? '');
   const base = $derived(`/control-panel/${parkId}`);
@@ -24,7 +25,7 @@
   const park = $derived(parks.find(({ id }) => id === parkId));
 </script>
 
-<Sidebar.Provider style="--sidebar-width: 14.5rem;">
+<Sidebar.Provider open={data.sidebarOpen} style="--sidebar-width: 14.5rem;">
   <AppSidebar
     {parkId}
     {park}
@@ -38,10 +39,7 @@
     <header
       class="sticky top-0 z-20 flex h-13 shrink-0 items-center gap-2 border-b bg-background px-3 sm:px-5"
     >
-      <Sidebar.Trigger
-        class="shrink-0 cursor-pointer rounded-md max-md:size-11"
-        aria-label="Меню разделов"
-      />
+      <Sidebar.Trigger class="shrink-0 cursor-pointer rounded-md max-md:size-11" />
       <nav class="flex min-w-0 flex-1 items-center gap-1.5 text-sm" aria-label="Путь к странице">
         <a
           href={base}

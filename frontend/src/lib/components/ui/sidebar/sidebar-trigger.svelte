@@ -25,6 +25,8 @@
   size="icon-sm"
   class={cn(className)}
   type="button"
+  aria-label="Меню разделов"
+  aria-expanded={sidebar.isMobile ? sidebar.openMobile : sidebar.open}
   onclick={(e) => {
     onclick?.(e);
     sidebar.toggle();
@@ -32,5 +34,4 @@
   {...restProps}
 >
   <PanelLeftIcon class="cn-rtl-flip" />
-  <span class="sr-only">Toggle Sidebar</span>
 </Button>

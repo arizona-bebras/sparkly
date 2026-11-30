@@ -28,6 +28,7 @@
   } = $props();
 
   const sidebar = Sidebar.useSidebar();
+  const compact = $derived(!sidebar.open && !sidebar.isMobile);
   const parkName = $derived(park?.name ?? 'Парк');
 
   function sectionHref(target: string, path: string) {
@@ -52,10 +53,13 @@
           {...props}
           href={sectionHref(parkId, item.path)}
           aria-current={section === item.path ? 'page' : undefined}
+          aria-label={compact ? item.label : undefined}
           onclick={() => sidebar.setOpenMobile(false)}
         >
           <item.icon />
-          <span>{item.label}</span>
+          {#if !compact}
+            <span>{item.label}</span>
+          {/if}
         </a>
       {/snippet}
     </Sidebar.MenuButton>
@@ -67,23 +71,26 @@
     <a
       href="/"
       aria-label="Sparkly — все парки"
-      class="flex h-13 items-center border-b border-sidebar-border px-3 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
+      class="flex h-13 items-center justify-center border-b border-sidebar-border"
       onclick={() => sidebar.setOpenMobile(false)}
     >
-      <img
-        src={logoFull}
-        alt=""
-        width="1044"
-        height="327"
-        class="h-8 w-auto invert group-data-[collapsible=icon]:hidden dark:invert-0"
-      />
-      <img
-        src={logoShort}
-        alt=""
-        width="279"
-        height="281"
-        class="hidden h-6 w-auto invert group-data-[collapsible=icon]:block dark:invert-0"
-      />
+      {#if compact}
+        <img
+          src={logoShort}
+          alt=""
+          width="279"
+          height="281"
+          class="h-6 w-auto invert dark:invert-0"
+        />
+      {:else}
+        <img
+          src={logoFull}
+          alt=""
+          width="1044"
+          height="327"
+          class="h-8 w-auto invert dark:invert-0"
+        />
+      {/if}
     </a>
     <Sidebar.Menu
       class="px-2 pt-3 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:px-0"
@@ -96,16 +103,14 @@
             title={parkName}
           >
             <Layers2 class="size-4 shrink-0 text-muted-foreground" />
-            {#if loading}
-              <Skeleton class="h-4 w-24 rounded-sm group-data-[collapsible=icon]:hidden" />
-            {:else}
-              <span class="min-w-0 flex-1 truncate font-medium group-data-[collapsible=icon]:hidden"
-                >{parkName}</span
-              >
+            {#if !compact}
+              {#if loading}
+                <Skeleton class="h-4 w-24 rounded-sm" />
+              {:else}
+                <span class="min-w-0 flex-1 truncate font-medium">{parkName}</span>
+              {/if}
+              <ChevronsUpDown class="size-3.5 shrink-0 text-muted-foreground" />
             {/if}
-            <ChevronsUpDown
-              class="size-3.5 shrink-0 text-muted-foreground group-data-[collapsible=icon]:hidden"
-            />
           </DropdownMenu.Trigger>
           <DropdownMenu.Content align="start" class="min-w-52 max-w-72 rounded-lg">
             <DropdownMenu.Label>Парки устройств</DropdownMenu.Label>
@@ -155,7 +160,9 @@
 
       {#each navigationGroups as group (group.label)}
         <Sidebar.Group class="pt-0">
-          <Sidebar.GroupLabel class="h-7 text-muted-foreground">{group.label}</Sidebar.GroupLabel>
+          {#if !compact}
+            <Sidebar.GroupLabel class="h-7 text-muted-foreground">{group.label}</Sidebar.GroupLabel>
+          {/if}
           <Sidebar.Menu>
             {#each group.items as item (item.path)}
               {@render navItem(item)}
