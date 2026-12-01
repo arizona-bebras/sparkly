@@ -115,7 +115,7 @@ func run() error {
 
 	httpServer := &http.Server{
 		Addr:              ":" + cfg.Port,
-		Handler:           newMux(ingestService, conn),
+		Handler:           newMux(ingestService, conn, cfg.GatewayURL),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       15 * time.Second,
 		WriteTimeout:      15 * time.Second,
@@ -141,12 +141,12 @@ func run() error {
 	return nil
 }
 
-func newMux(ingester handlers.ParcelIngester, db driver.Conn) *http.ServeMux {
+func newMux(ingester handlers.ParcelIngester, db driver.Conn, gatewayURL string) *http.ServeMux {
 	server := connect.NewServer()
 
 	analyzeDeviceRepo := repos.NewAnalyzeDeviceRepo(db)
 	analyzeDeviceService := services.NewAnalyzeDeviceService(analyzeDeviceRepo)
-	analyzeDeviceHandler := handlers.NewAnalyzeDevicesHandler(analyzeDeviceService)
+	analyzeDeviceHandler := handlers.NewAnalyzeDevicesHandler(analyzeDeviceService, handlers.NewTelemetryAccess(gatewayURL))
 	analyticsv1connect.RegisterAnalyticsServiceHandler(server, analyzeDeviceHandler)
 
 	mux := http.NewServeMux()

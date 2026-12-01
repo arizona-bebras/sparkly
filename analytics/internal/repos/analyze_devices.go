@@ -25,16 +25,16 @@ func NewAnalyzeDeviceRepo(db driver.Conn) *AnalyzeDeviceRepo {
 }
 
 func buildDeviceTimeFilter(deviceID uuid.UUID, filters domain.GetDeviceDetailsFilters) (string, []any) {
-	clause := "WHERE device_id = ?"
-	args := []any{deviceID}
+	clause := "WHERE park_id = ? AND device_id = ?"
+	args := []any{filters.ParkID, deviceID}
 
 	if filters.FromTime != nil {
-		clause += " AND received_at >= ?"
-		args = append(args, filters.FromTime.UTC())
+		clause += " AND received_at >= toDateTime64(?, 9, 'UTC')"
+		args = append(args, filters.FromTime.UTC().Format("2006-01-02 15:04:05.000000000"))
 	}
 	if filters.ToTime != nil {
-		clause += " AND received_at <= ?"
-		args = append(args, filters.ToTime.UTC())
+		clause += " AND received_at <= toDateTime64(?, 9, 'UTC')"
+		args = append(args, filters.ToTime.UTC().Format("2006-01-02 15:04:05.000000000"))
 	}
 
 	return clause, args
@@ -256,7 +256,8 @@ func (r *AnalyzeDeviceRepo) getDeviceLogs(ctx context.Context, deviceID uuid.UUI
 			frames
 		FROM logs_deduplicated
 		%s
-		ORDER BY received_at DESC
+		ORDER BY received_at DESC, batch_id DESC, event_index DESC
+		LIMIT 500
 	`, whereClause)
 
 	var logs []logRow
@@ -317,7 +318,8 @@ func (r *AnalyzeDeviceRepo) getDeviceBoots(ctx context.Context, deviceID uuid.UU
 			agent_version
 		FROM boots_deduplicated
 		%s
-		ORDER BY received_at DESC
+		ORDER BY received_at DESC, batch_id DESC, event_index DESC
+		LIMIT 500
 	`, whereClause)
 
 	var boots []bootRow
@@ -353,7 +355,8 @@ func (r *AnalyzeDeviceRepo) getDeviceCrashes(ctx context.Context, deviceID uuid.
 			registers
 		FROM crashes_deduplicated
 		%s
-		ORDER BY received_at DESC
+		ORDER BY received_at DESC, batch_id DESC, event_index DESC
+		LIMIT 500
 	`, whereClause)
 
 	var crashes []crashRow

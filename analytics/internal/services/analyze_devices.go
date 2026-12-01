@@ -30,13 +30,8 @@ type GetDeviceDetailsFilters struct {
 	ToTime   time.Time
 }
 
-func (s *AnalyzeDeviceService) GetDeviceDetails(ctx context.Context, deviceIDStr string, filters *GetDeviceDetailsFilters) (domain.DeviceDetails, error) {
-	deviceID, err := uuid.Parse(deviceIDStr)
-	if err != nil {
-		return domain.DeviceDetails{}, fmt.Errorf("failed to parse device id: %w", err)
-	}
-
-	var domainFilters domain.GetDeviceDetailsFilters
+func (s *AnalyzeDeviceService) GetDeviceDetails(ctx context.Context, parkID, deviceID uuid.UUID, filters *GetDeviceDetailsFilters) (domain.DeviceDetails, error) {
+	domainFilters := domain.GetDeviceDetailsFilters{ParkID: parkID}
 	if filters != nil {
 		domainFilters.FromTime = &filters.FromTime
 		domainFilters.ToTime = &filters.ToTime
@@ -54,12 +49,7 @@ type GetDeviceSummaryFilters struct {
 	GroupIDsStr *[]string
 }
 
-func (s *AnalyzeDeviceService) GetDeviceSummary(ctx context.Context, parkIDStr string, filters GetDeviceSummaryFilters) (domain.DevicesSummary, error) {
-	parkID, err := uuid.Parse(parkIDStr)
-	if err != nil {
-		return domain.DevicesSummary{}, fmt.Errorf("failed to parse park id: %w", err)
-	}
-
+func (s *AnalyzeDeviceService) GetDeviceSummary(ctx context.Context, parkID uuid.UUID, filters GetDeviceSummaryFilters) (domain.DevicesSummary, error) {
 	var domainFilters domain.GetDeviceSummaryFilters
 
 	if filters.GroupIDsStr != nil {

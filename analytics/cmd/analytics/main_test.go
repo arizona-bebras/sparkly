@@ -24,7 +24,7 @@ func TestRoutes(t *testing.T) {
 		cancel()
 		t.Fatalf("db init failed: %v", err)
 	}
-	mux := newMux(services.NewIngestService(parcel.Codec{}, &store), conn)
+	mux := newMux(services.NewIngestService(parcel.Codec{}, &store), conn, "")
 	request := httptest.NewRequest(http.MethodPost, "/sparkly.analytics.v1.AnalyticsService/GetSummary", strings.NewReader("{}"))
 	request.Header.Set("Content-Type", "application/json")
 	response := httptest.NewRecorder()

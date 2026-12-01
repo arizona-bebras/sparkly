@@ -42,6 +42,7 @@
 - {name: STEP_CA_KEY_ID_FILE, value: /run/step-ca/provisioner.kid}
 {{- else if eq $name "analytics" }}
 - {name: PORT, value: "8081"}
+- {name: GATEWAY_URL, value: "http://envoy:10000"}
 - {name: RAW_PERSISTENCE_WORKERS, value: {{ $v.analytics.rawPersistenceWorkers | quote }}}
 - {name: CLICKHOUSE_HOST, value: {{ $v.clickhouse.host | quote }}}
 - {name: CLICKHOUSE_NATIVE_PORT, value: {{ $v.clickhouse.port | quote }}}

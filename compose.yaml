@@ -87,6 +87,7 @@ services:
       - "${ANALYTICS_PORT:-8081}:8081"
     environment:
       PORT: "8081"
+      GATEWAY_URL: http://envoy:10000
       RAW_PERSISTENCE_WORKERS: "${RAW_PERSISTENCE_WORKERS:-4}"
       RABBITMQ_URL: "${RABBITMQ_URL:-amqp://${RABBITMQ_USER:-sparkly}:${RABBITMQ_PASSWORD:-sparkly}@rabbitmq:5672/${RABBITMQ_VHOST:-sparkly}}"
       CLICKHOUSE_HOST: ${CLICKHOUSE_HOST:-clickhouse}

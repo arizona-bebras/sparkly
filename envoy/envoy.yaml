@@ -125,6 +125,7 @@ static_resources:
                       providers:
                         backend:
                           from_cookies: [access_token]
+                          forward: true
                           require_expiration: true
                           # Envoy interprets 0 as the default 60-second skew.
                           clock_skew_seconds: 1

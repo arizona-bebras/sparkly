@@ -67,6 +67,7 @@ type DeviceDetails struct {
 }
 
 type GetDeviceDetailsFilters struct {
+	ParkID   uuid.UUID
 	FromTime *time.Time
 	ToTime   *time.Time
 }

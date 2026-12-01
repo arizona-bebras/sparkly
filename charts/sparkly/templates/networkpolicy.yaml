@@ -39,6 +39,14 @@ spec:
         {{- else }}
         - {protocol: TCP, port: {{ index $ports $name }}}
         {{- end }}
+    {{- if and (eq $name "envoy") $.Values.components.analytics.enabled }}
+    - from:
+        - podSelector:
+            matchLabels:
+              {{- include "sparkly.selector" (dict "root" $ "component" "analytics") | nindent 14 }}
+      ports:
+        - {protocol: TCP, port: 10000}
+    {{- end }}
   {{- end }}
 {{- end }}
 {{- end }}

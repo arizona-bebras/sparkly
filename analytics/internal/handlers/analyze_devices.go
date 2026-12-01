@@ -18,12 +18,11 @@ import (
 type AnalyticsHandler struct {
 	analyticsv1.UnimplementedAnalyticsServiceHandler
 	service *services.AnalyzeDeviceService
+	access  *TelemetryAccess
 }
 
-func NewAnalyzeDevicesHandler(service *services.AnalyzeDeviceService) *AnalyticsHandler {
-	return &AnalyticsHandler{
-		service: service,
-	}
+func NewAnalyzeDevicesHandler(service *services.AnalyzeDeviceService, access *TelemetryAccess) *AnalyticsHandler {
+	return &AnalyticsHandler{service: service, access: access}
 }
 
 func (h *AnalyticsHandler) deviceDetailsDomainToPB(details domain.DeviceDetails) *pb.AnalyzeDeviceResponse {
@@ -241,18 +240,29 @@ func optionalUUIDToString(id *uuid.UUID) *string {
 }
 
 func (h *AnalyticsHandler) AnalyzeDevice(ctx context.Context, req *pb.AnalyzeDeviceRequest) (*pb.AnalyzeDeviceResponse, error) {
-	deviceID := req.GetDeviceId()
+	deviceID, err := uuid.Parse(req.GetDeviceId())
+	if err != nil || deviceID == uuid.Nil {
+		return nil, connect.NewError(connect.CodeInvalidArgument, "invalid device ID")
+	}
 	timerange := req.GetTimerange()
 
 	var filters *services.GetDeviceDetailsFilters
 	if timerange != nil {
+		if !timerange.FromTime.IsValid() || !timerange.ToTime.IsValid() ||
+			!timerange.FromTime.AsTime().Before(timerange.ToTime.AsTime()) {
+			return nil, connect.NewError(connect.CodeInvalidArgument, "invalid time range")
+		}
 		filters = &services.GetDeviceDetailsFilters{
 			FromTime: timerange.FromTime.AsTime(),
 			ToTime:   timerange.ToTime.AsTime(),
 		}
 	}
 
-	deviceAnalysis, err := h.service.GetDeviceDetails(ctx, deviceID, filters)
+	parkID, err := h.access.devicePark(ctx, deviceID)
+	if err != nil {
+		return nil, err
+	}
+	deviceAnalysis, err := h.service.GetDeviceDetails(ctx, parkID, deviceID, filters)
 	if err != nil {
 		log.Printf("AnalyticsService/AnalyzeDevice error: %v", err)
 		return nil, connect.NewError(connect.CodeInternal, "internal error")
@@ -281,7 +291,13 @@ func devicesSummaryDomainToPB(sum domain.DevicesSummary) *pb.GetDevicesSummaryRe
 }
 
 func (h *AnalyticsHandler) GetDevicesSummary(ctx context.Context, req *pb.GetDevicesSummaryRequest) (*pb.GetDevicesSummaryResponse, error) {
-	parkID := req.GetParkId()
+	parkID, err := uuid.Parse(req.GetParkId())
+	if err != nil || parkID == uuid.Nil {
+		return nil, connect.NewError(connect.CodeInvalidArgument, "invalid park ID")
+	}
+	if err := h.access.checkPark(ctx, parkID); err != nil {
+		return nil, err
+	}
 
 	filters := services.GetDeviceSummaryFilters{
 		GroupIDsStr: &req.GroupIds,
