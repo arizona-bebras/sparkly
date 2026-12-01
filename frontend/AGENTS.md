@@ -24,8 +24,8 @@
 ```
 frontend/
 ├── proto/                          # ConnectRPC клиент и сгенерированные Protobuf типы
-│   ├── client.ts                   # Экспорт инстанса client = { user, park, device, issue, build, release }
-│   └── gen/                        # Сгенерированные .ts файлы из backend/proto/service.proto
+│   ├── client.ts                   # Клиенты backend и analytics
+│   └── gen/                        # TypeScript из protobuf-контрактов backend и analytics
 ├── src/
 │   ├── app.html                    # Базовый HTML-шаблон
 │   ├── app.css                     # Глобальные стили Tailwind 4 и переменные темы
@@ -42,12 +42,12 @@ frontend/
 │   │       │   ├── signin/
 │   │       │   └── signup/
 │   │       └── entities/           # Доменно-изолированные компоненты сущностей
-│   │           ├── device/         # Устройства (DeviceList, DeviceFilters, columns, cells)
+│   │           ├── device/         # Реестр устройств, карточка, хронология и журнал
 │   │           ├── group/          # Группы устройств (GroupList, ...)
 │   │           ├── issue/          # Проблемы и трейсы (IssueList, IssueFilters, IssueDetails)
-│   │           ├── build/          # Сборки (BuildList, BuildFilters, BuildDetailsDialog, columns, cells)
-│   │           ├── release/        # Релизы (ReleaseTimeline, ReleaseFilters)
-│   │           ├── park/           # Парки (ParkList, ParkDialog)
+│   │           ├── build/          # Реестр и карточка сборок
+│   │           ├── release/        # Таблица, история, карточка и редактор релизов
+│   │           ├── park/           # Список парков, обзор и подключение устройств
 │   │           └── sidebar/        # Боковое меню и профиль (app-sidebar, nav-user)
 │   └── routes/                     # Страницы маршрутов SvelteKit
 │       ├── +layout.svelte          # Главный лейаут (QueryClientProvider, тема)
@@ -166,7 +166,7 @@ Debounce предназначен для ограничения частоты �
 
 ### Когда ОБЯЗАТЕЛЕН `DebouncedInput` (задержка 350 мс):
 
-- В строках поиска и текстовых фильтрах, изменение которых **отправляет RPC/HTTP-запрос на сервер** (например, поиск по названию в `ReleaseTimeline`, поиск по коммиту в `BuildFilters`, поиск по устройствам в `DeviceList`).
+- В строках поиска и текстовых фильтрах, изменение которых сразу **отправляет RPC/HTTP-запрос на сервер**. Для фильтров с кнопкой «Применить» задержка не нужна.
 - Использовать: `import { DebouncedInput } from '$lib/components/ui/debounced-input/index.js';`.
 
 ### Когда используется обычный `Input` (БЕЗ debounce):

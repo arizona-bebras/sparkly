@@ -32,12 +32,8 @@
         description: data.description,
       });
     },
-    onSuccess: (response) => {
-      if (response.park) {
-        queryClient.setQueryData(['park', response.park.id], { park: response.park });
-        queryClient.invalidateQueries({ queryKey: ['park', response.park.id] });
-      }
-      queryClient.invalidateQueries({ queryKey: ['parks'] });
+    onSuccess: async (response) => {
+      await queryClient.invalidateQueries({ queryKey: ['parks'] });
       onSuccess?.(response.park);
     },
   }));
@@ -51,12 +47,8 @@
         description: data.description,
       });
     },
-    onSuccess: (response) => {
-      if (response.park) {
-        queryClient.setQueryData(['park', response.park.id], { park: response.park });
-        queryClient.invalidateQueries({ queryKey: ['park', response.park.id] });
-      }
-      queryClient.invalidateQueries({ queryKey: ['parks'] });
+    onSuccess: async (response) => {
+      await queryClient.invalidateQueries({ queryKey: ['parks'] });
       onSuccess?.(response.park);
     },
   }));

@@ -7,7 +7,6 @@
   import { client } from '$proto';
   import type { Park } from '../../../../../proto/gen/backend/proto/service_pb';
   import CreateParkForm from './ParkDialog.svelte';
-  import { goto } from '$app/navigation';
 
   let {
     class: className,
@@ -31,8 +30,7 @@
     mutationFn: async (id: string) => {
       return await client.park.deletePark({ id });
     },
-    onSuccess: (_, id) => {
-      queryClient.removeQueries({ queryKey: ['park', id] });
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['parks'] });
     },
   }));
@@ -61,27 +59,25 @@
     {:else}
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {#each parks.data.parks as park (park.id)}
-          <Card.Root
-            size="sm"
-            class="relative group/card transition-all hover:ring-foreground/20 cursor-pointer"
-            onclick={() => goto(`/control-panel/${park.id}/settings?onboarding=open`)}
-          >
+          <Card.Root size="sm" class="relative group/card transition-all hover:ring-foreground/20">
             <Card.Header>
               <Card.Title class="truncate text-base font-semibold">
-                {park.name}
+                <a
+                  href={`/control-panel/${park.id}`}
+                  class="rounded-sm after:absolute after:inset-0 hover:underline">{park.name}</a
+                >
               </Card.Title>
               {#if park.description}
                 <Card.Description class="line-clamp-2 text-xs">
                   {park.description}
                 </Card.Description>
               {/if}
-              <Card.Action class="flex items-center gap-1" onclick={(e) => e.stopPropagation()}>
+              <Card.Action class="relative z-10 flex items-center gap-1">
                 <Button
                   variant="ghost"
                   size="icon-sm"
                   class="text-muted-foreground hover:text-foreground"
-                  onclick={(e) => {
-                    e.stopPropagation();
+                  onclick={() => {
                     selectedPark = park;
                     isFormOpen = true;
                   }}
@@ -95,7 +91,6 @@
                   size="icon-sm"
                   class="text-muted-foreground hover:text-destructive hover:bg-destructive/10"
                   onclick={async (e) => {
-                    e.stopPropagation();
                     deletingParkId = park.id;
                     try {
                       await deleteMutation.mutateAsync(park.id);

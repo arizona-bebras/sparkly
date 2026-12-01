@@ -1,21 +1,14 @@
 <script lang="ts">
-  let {
-    name,
-    id,
-    parkId,
-  }: {
-    name: string;
-    id: string;
-    parkId: string;
-  } = $props();
+  import type { Device } from '$proto';
+  let { device, search }: { device: Device; search: string } = $props();
 </script>
 
-<div class="flex flex-col gap-0.5">
+<div class="flex min-w-48 flex-col items-start gap-0.5">
   <a
-    href="/control-panel/{parkId}/devices/{id}"
-    class="font-medium text-foreground hover:underline hover:text-primary transition-colors"
+    href={`/control-panel/${device.parkId}/devices/${device.id}${search}`}
+    class="max-w-full rounded-sm font-medium text-signal break-words hover:underline"
   >
-    {name}
+    {device.name || 'Без названия'}
   </a>
-  <span class="font-mono text-xs text-muted-foreground">{id}</span>
+  <span class="font-mono text-xs break-all text-muted-foreground select-all">{device.id}</span>
 </div>

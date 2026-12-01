@@ -15,7 +15,7 @@ import type { Message } from '@bufbuild/protobuf';
 export const file_analytics_proto_service: GenFile =
   /*@__PURE__*/
   fileDesc(
-    'Ch1hbmFseXRpY3MvcHJvdG8vc2VydmljZS5wcm90bxIUc3BhcmtseS5hbmFseXRpY3MudjEi1wEKCVRpbWVSYW5nZRI1Cglmcm9tX3RpbWUYASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQga6SAPIAQESMwoHdG9fdGltZRgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCBrpIA8gBATpeukhbGlkKEHRpbWVfcmFuZ2Uub3JkZXISJnRvX3RpbWUgbXVzdCBiZSBncmVhdGVyIHRoYW4gZnJvbV90aW1lGh10aGlzLnRvX3RpbWUgPiB0aGlzLmZyb21fdGltZSLrAQoGTWV0cmljEhEKCW1ldHJpY19pZBgBIAEoCRIRCglhdmdfdmFsdWUYAiABKAESEQoJbWluX3ZhbHVlGAMgASgBEhEKCW1heF92YWx1ZRgEIAEoARJDCgxjaGFydF9wb2ludHMYBiADKAsyLS5zcGFya2x5LmFuYWx5dGljcy52MS5NZXRyaWMuTWV0cmljQ2hhcnRQb2ludBpQChBNZXRyaWNDaGFydFBvaW50Eg0KBXZhbHVlGAEgASgBEi0KCXRpbWVzdGFtcBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiNAoKU3RhY2tGcmFtZRIMCgRmaWxlGAEgASgJEgwKBGxpbmUYAiABKAUSCgoCcGMYAyABKAMi7AIKA0xvZxIKCgJpZBgBIAEoCRIRCglkZXZpY2VfaWQYAiABKAkSDwoHcGFya19pZBgDIAEoCRIRCglncm91cF9pZHMYBCADKAkSEAoIYnVpbGRfaWQYBSABKAkSLQoFbGV2ZWwYBiABKA4yHi5zcGFya2x5LmFuYWx5dGljcy52MS5Mb2dMZXZlbBIPCgdtZXNzYWdlGAcgASgJEi0KCXRpbWVzdGFtcBgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLwoFc3RhY2sYCSADKAsyIC5zcGFya2x5LmFuYWx5dGljcy52MS5TdGFja0ZyYW1lEj0KCmF0dHJpYnV0ZXMYCiADKAsyKS5zcGFya2x5LmFuYWx5dGljcy52MS5Mb2cuQXR0cmlidXRlc0VudHJ5GjEKD0F0dHJpYnV0ZXNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBInIKCUxvZ3NDb3VudBIMCgRpbmZvGAEgASgDEgwKBHdhcm4YAiABKAMSDQoFZXJyb3IYAyABKAMSDQoFZmF0YWwYBCABKAMSDQoFdHJhY2UYBSABKAMSDQoFZGVidWcYBiABKAMSDQoFdG90YWwYByABKAMi9wIKCEluY2lkZW50EgoKAmlkGAEgASgJEhAKCGlzc3VlX2lkGAIgASgJEg8KB3BhcmtfaWQYAyABKAkSEQoJZGV2aWNlX2lkGAQgASgJEhAKCGJ1aWxkX2lkGAUgASgJEhEKCWdyb3VwX2lkcxgGIAMoCRIxCgljYXVzZV9sb2cYByABKAsyGS5zcGFya2x5LmFuYWx5dGljcy52MS5Mb2dIAIgBARIzCg1jYXVzZV9tZXRyaWNzGAggAygLMhwuc3BhcmtseS5hbmFseXRpY3MudjEuTWV0cmljEi0KCXRpbWVzdGFtcBgJIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLwoFc3RhY2sYCiADKAsyIC5zcGFya2x5LmFuYWx5dGljcy52MS5TdGFja0ZyYW1lEi4KC2JyZWFkY3J1bWJzGAwgAygLMhkuc3BhcmtseS5hbmFseXRpY3MudjEuTG9nQgwKCl9jYXVzZV9sb2ci+wEKEUdldFN1bW1hcnlSZXF1ZXN0EhsKB3BhcmtfaWQYASABKAlCCLpIBXIDsAEBSAASQwoJZ3JvdXBfaWRzGAIgASgLMi4uc3BhcmtseS5hbmFseXRpY3MudjEuR2V0U3VtbWFyeVJlcXVlc3QuR3JvdXBzSAASNwoJdGltZXJhbmdlGAMgASgLMh8uc3BhcmtseS5hbmFseXRpY3MudjEuVGltZVJhbmdlSAGIAQEaLAoGR3JvdXBzEiIKCWdyb3VwX2lkcxgBIAMoCUIPukgMkgEJCAEiBXIDsAEBQg8KBm9iamVjdBIFukgCCAFCDAoKX3RpbWVyYW5nZSKoAQoSR2V0U3VtbWFyeVJlc3BvbnNlEhUKDXRvdGFsX2RldmljZXMYASABKAMSFgoOb25saW5lX2RldmljZXMYAiABKAMSFQoNZXJyb3JfZGV2aWNlcxgDIAEoAxIdChV0b3RhbF9pbmNpZGVudHNfY291bnQYBCABKAMSLQoJdGltZXN0YW1wGAUgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCKDAwoYR2V0RGV2aWNlc1N1bW1hcnlSZXF1ZXN0EhsKB3BhcmtfaWQYASABKAlCCLpIBXIDsAEBSAASSgoJZ3JvdXBfaWRzGAIgASgLMjUuc3BhcmtseS5hbmFseXRpY3MudjEuR2V0RGV2aWNlc1N1bW1hcnlSZXF1ZXN0Lkdyb3Vwc0gAEkoKCWJ1aWxkX2lkcxgDIAEoCzI1LnNwYXJrbHkuYW5hbHl0aWNzLnYxLkdldERldmljZXNTdW1tYXJ5UmVxdWVzdC5CdWlsZHNIABI3Cgl0aW1lcmFuZ2UYBCABKAsyHy5zcGFya2x5LmFuYWx5dGljcy52MS5UaW1lUmFuZ2VIAYgBARosCgZHcm91cHMSIgoJZ3JvdXBfaWRzGAEgAygJQg+6SAySAQkIASIFcgOwAQEaLAoGQnVpbGRzEiIKCWJ1aWxkX2lkcxgBIAMoCUIPukgMkgEJCAEiBXIDsAEBQg8KBm9iamVjdBIFukgCCAFCDAoKX3RpbWVyYW5nZSKCAgoZR2V0RGV2aWNlc1N1bW1hcnlSZXNwb25zZRJOCgdkZXZpY2VzGAEgAygLMj0uc3BhcmtseS5hbmFseXRpY3MudjEuR2V0RGV2aWNlc1N1bW1hcnlSZXNwb25zZS5EZXZpY2VTdW1tYXJ5Ei0KCXRpbWVzdGFtcBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAaZgoNRGV2aWNlU3VtbWFyeRIRCglkZXZpY2VfaWQYASABKAkSEAoIYnVpbGRfaWQYAiABKAkSMAoMbGFzdF9zZWVuX2F0GAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJ6ChRBbmFseXplRGV2aWNlUmVxdWVzdBIbCglkZXZpY2VfaWQYASABKAlCCLpIBXIDsAEBEjcKCXRpbWVyYW5nZRgCIAEoCzIfLnNwYXJrbHkuYW5hbHl0aWNzLnYxLlRpbWVSYW5nZUgAiAEBQgwKCl90aW1lcmFuZ2UizgMKFUFuYWx5emVEZXZpY2VSZXNwb25zZRIRCglkZXZpY2VfaWQYASABKAkSDwoHcGFya19pZBgCIAEoCRIQCghidWlsZF9pZBgDIAEoCRItCgdtZXRyaWNzGAQgAygLMhwuc3BhcmtseS5hbmFseXRpY3MudjEuTWV0cmljEjMKCmxvZ3NfY291bnQYBSABKAsyHy5zcGFya2x5LmFuYWx5dGljcy52MS5Mb2dzQ291bnQSJwoEbG9ncxgGIAMoCzIZLnNwYXJrbHkuYW5hbHl0aWNzLnYxLkxvZxIUCgdtZXNzYWdlGAcgASgJSACIAQESLQoJdGltZXN0YW1wGAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIxCglpbmNpZGVudHMYCSADKAsyHi5zcGFya2x5LmFuYWx5dGljcy52MS5JbmNpZGVudBJQCgttbF9pbnNpZ2h0cxgKIAEoCzI2LnNwYXJrbHkuYW5hbHl0aWNzLnYxLkFuYWx5emVEZXZpY2VSZXNwb25zZS5NTEluc2lnaHRzSAGIAQEaDAoKTUxJbnNpZ2h0c0IKCghfbWVzc2FnZUIOCgxfbWxfaW5zaWdodHMidgoSQW5hbHl6ZVBhcmtSZXF1ZXN0EhkKB3BhcmtfaWQYASABKAlCCLpIBXIDsAEBEjcKCXRpbWVyYW5nZRgCIAEoCzIfLnNwYXJrbHkuYW5hbHl0aWNzLnYxLlRpbWVSYW5nZUgAiAEBQgwKCl90aW1lcmFuZ2Ui9QQKE0FuYWx5emVQYXJrUmVzcG9uc2USDwoHcGFya19pZBgBIAEoCRIVCg1kZXZpY2VzX2NvdW50GAIgASgDEhIKCmRldmljZXNfdXAYAyABKAMSFAoMZGV2aWNlc19kb3duGAQgASgDEjMKCmxvZ3NfY291bnQYBiABKAsyHy5zcGFya2x5LmFuYWx5dGljcy52MS5Mb2dzQ291bnQSJwoEbG9ncxgHIAMoCzIZLnNwYXJrbHkuYW5hbHl0aWNzLnYxLkxvZxIPCgdtZXNzYWdlGAggASgJEi0KCXRpbWVzdGFtcBgJIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASHQoVdG90YWxfaW5jaWRlbnRzX2NvdW50GAogASgDEjUKEWZpcnN0X2luY2lkZW50X2F0GAsgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBI0ChBsYXN0X2luY2lkZW50X2F0GAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBI4ChByZWNlbnRfaW5jaWRlbnRzGA0gAygLMh4uc3BhcmtseS5hbmFseXRpY3MudjEuSW5jaWRlbnQSUwoMY2hhcnRfcG9pbnRzGA4gAygLMj0uc3BhcmtseS5hbmFseXRpY3MudjEuQW5hbHl6ZVBhcmtSZXNwb25zZS5JbmNpZGVudHNDaGFydFBvaW50GlMKE0luY2lkZW50c0NoYXJ0UG9pbnQSDQoFY291bnQYASABKAMSLQoJdGltZXN0YW1wGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCLVAgoTR2V0SW5jaWRlbnRzUmVxdWVzdBIZCgdwYXJrX2lkGAEgASgJQgi6SAVyA7ABARIfCghncm91cF9pZBgCIAEoCUIIukgFcgOwAQFIAIgBARIgCglkZXZpY2VfaWQYAyABKAlCCLpIBXIDsAEBSAGIAQESHwoIaXNzdWVfaWQYBCABKAlCCLpIBXIDsAEBSAKIAQESHQoFbGltaXQYBSABKAVCCbpIBhoEGGQoAUgDiAEBEhwKBm9mZnNldBgGIAEoBUIHukgEGgIoAEgEiAEBEjcKCXRpbWVyYW5nZRgHIAEoCzIfLnNwYXJrbHkuYW5hbHl0aWNzLnYxLlRpbWVSYW5nZUgFiAEBQgsKCV9ncm91cF9pZEIMCgpfZGV2aWNlX2lkQgsKCV9pc3N1ZV9pZEIICgZfbGltaXRCCQoHX29mZnNldEIMCgpfdGltZXJhbmdlIoABChRHZXRJbmNpZGVudHNSZXNwb25zZRIxCglpbmNpZGVudHMYASADKAsyHi5zcGFya2x5LmFuYWx5dGljcy52MS5JbmNpZGVudBIUCgdtZXNzYWdlGAIgASgJSACIAQESEwoLdG90YWxfY291bnQYAyABKANCCgoIX21lc3NhZ2UqxgEKEEluY2lkZW50U2V2ZXJpdHkSIQodSU5DSURFTlRfU0VWRVJJVFlfVU5TUEVDSUZJRUQQABIaChZJTkNJREVOVF9TRVZFUklUWV9JTkZPEAESGQoVSU5DSURFTlRfU0VWRVJJVFlfTE9XEAISHAoYSU5DSURFTlRfU0VWRVJJVFlfTUVESVVNEAMSGgoWSU5DSURFTlRfU0VWRVJJVFlfSElHSBAEEh4KGklOQ0lERU5UX1NFVkVSSVRZX0NSSVRJQ0FMEAUqoQEKCExvZ0xldmVsEhkKFUxPR19MRVZFTF9VTlNQRUNJRklFRBAAEhMKD0xPR19MRVZFTF9UUkFDRRABEhMKD0xPR19MRVZFTF9ERUJVRxACEhIKDkxPR19MRVZFTF9JTkZPEAMSEgoOTE9HX0xFVkVMX1dBUk4QBBITCg9MT0dfTEVWRUxfRVJST1IQBRITCg9MT0dfTEVWRUxfRkFUQUwQBjKeBAoQQW5hbHl0aWNzU2VydmljZRJfCgpHZXRTdW1tYXJ5Eicuc3BhcmtseS5hbmFseXRpY3MudjEuR2V0U3VtbWFyeVJlcXVlc3QaKC5zcGFya2x5LmFuYWx5dGljcy52MS5HZXRTdW1tYXJ5UmVzcG9uc2USdAoRR2V0RGV2aWNlc1N1bW1hcnkSLi5zcGFya2x5LmFuYWx5dGljcy52MS5HZXREZXZpY2VzU3VtbWFyeVJlcXVlc3QaLy5zcGFya2x5LmFuYWx5dGljcy52MS5HZXREZXZpY2VzU3VtbWFyeVJlc3BvbnNlEmIKC0FuYWx5emVQYXJrEiguc3BhcmtseS5hbmFseXRpY3MudjEuQW5hbHl6ZVBhcmtSZXF1ZXN0Gikuc3BhcmtseS5hbmFseXRpY3MudjEuQW5hbHl6ZVBhcmtSZXNwb25zZRJoCg1BbmFseXplRGV2aWNlEiouc3BhcmtseS5hbmFseXRpY3MudjEuQW5hbHl6ZURldmljZVJlcXVlc3QaKy5zcGFya2x5LmFuYWx5dGljcy52MS5BbmFseXplRGV2aWNlUmVzcG9uc2USZQoMR2V0SW5jaWRlbnRzEikuc3BhcmtseS5hbmFseXRpY3MudjEuR2V0SW5jaWRlbnRzUmVxdWVzdBoqLnNwYXJrbHkuYW5hbHl0aWNzLnYxLkdldEluY2lkZW50c1Jlc3BvbnNlQihaJnNwYXJrbHkvYW5hbHl0aWNzL3Byb3RvL3YxO2FuYWx5dGljc3YxYgZwcm90bzM',
+    'Ch1hbmFseXRpY3MvcHJvdG8vc2VydmljZS5wcm90bxIUc3BhcmtseS5hbmFseXRpY3MudjEi1wEKCVRpbWVSYW5nZRI1Cglmcm9tX3RpbWUYASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQga6SAPIAQESMwoHdG9fdGltZRgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCBrpIA8gBATpeukhbGlkKEHRpbWVfcmFuZ2Uub3JkZXISJnRvX3RpbWUgbXVzdCBiZSBncmVhdGVyIHRoYW4gZnJvbV90aW1lGh10aGlzLnRvX3RpbWUgPiB0aGlzLmZyb21fdGltZSLrAQoGTWV0cmljEhEKCW1ldHJpY19pZBgBIAEoCRIRCglhdmdfdmFsdWUYAiABKAESEQoJbWluX3ZhbHVlGAMgASgBEhEKCW1heF92YWx1ZRgEIAEoARJDCgxjaGFydF9wb2ludHMYBiADKAsyLS5zcGFya2x5LmFuYWx5dGljcy52MS5NZXRyaWMuTWV0cmljQ2hhcnRQb2ludBpQChBNZXRyaWNDaGFydFBvaW50Eg0KBXZhbHVlGAEgASgBEi0KCXRpbWVzdGFtcBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiNAoKU3RhY2tGcmFtZRIMCgRmaWxlGAEgASgJEgwKBGxpbmUYAiABKAUSCgoCcGMYAyABKAMi8gIKA0xvZxIRCglkZXZpY2VfaWQYASABKAkSDwoHcGFya19pZBgCIAEoCRIRCglncm91cF9pZHMYAyADKAkSFQoIYnVpbGRfaWQYBCABKAlIAIgBARItCgVsZXZlbBgFIAEoDjIeLnNwYXJrbHkuYW5hbHl0aWNzLnYxLkxvZ0xldmVsEg8KB21lc3NhZ2UYBiABKAkSLQoJdGltZXN0YW1wGAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIvCgVzdGFjaxgIIAMoCzIgLnNwYXJrbHkuYW5hbHl0aWNzLnYxLlN0YWNrRnJhbWUSPQoKYXR0cmlidXRlcxgJIAMoCzIpLnNwYXJrbHkuYW5hbHl0aWNzLnYxLkxvZy5BdHRyaWJ1dGVzRW50cnkaMQoPQXR0cmlidXRlc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAFCCwoJX2J1aWxkX2lkInIKCUxvZ3NDb3VudBIMCgRpbmZvGAEgASgDEgwKBHdhcm4YAiABKAMSDQoFZXJyb3IYAyABKAMSDQoFZmF0YWwYBCABKAMSDQoFdHJhY2UYBSABKAMSDQoFZGVidWcYBiABKAMSDQoFdG90YWwYByABKAMi9wIKCEluY2lkZW50EgoKAmlkGAEgASgJEhAKCGlzc3VlX2lkGAIgASgJEg8KB3BhcmtfaWQYAyABKAkSEQoJZGV2aWNlX2lkGAQgASgJEhAKCGJ1aWxkX2lkGAUgASgJEhEKCWdyb3VwX2lkcxgGIAMoCRIxCgljYXVzZV9sb2cYByABKAsyGS5zcGFya2x5LmFuYWx5dGljcy52MS5Mb2dIAIgBARIzCg1jYXVzZV9tZXRyaWNzGAggAygLMhwuc3BhcmtseS5hbmFseXRpY3MudjEuTWV0cmljEi0KCXRpbWVzdGFtcBgJIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLwoFc3RhY2sYCiADKAsyIC5zcGFya2x5LmFuYWx5dGljcy52MS5TdGFja0ZyYW1lEi4KC2JyZWFkY3J1bWJzGAwgAygLMhkuc3BhcmtseS5hbmFseXRpY3MudjEuTG9nQgwKCl9jYXVzZV9sb2ci1gEKBEJvb3QSCgoCaWQYASABKAkSEQoJZGV2aWNlX2lkGAIgASgJEi8KC3JlY2VpdmVkX2F0GAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIVCghidWlsZF9pZBgEIAEoCUgAiAEBEhMKC2RpYWdub3N0aWNzGAUgAygJEhQKDHJlc2V0X3JlYXNvbhgGIAEoCRIYChBmaXJtd2FyZV92ZXJzaW9uGAcgASgJEhUKDWFnZW50X3ZlcnNpb24YCCABKAlCCwoJX2J1aWxkX2lkIvkCCgVDcmFzaBIPCgdwYXJrX2lkGAEgASgJEhEKCWRldmljZV9pZBgCIAEoCRIvCgtyZWNlaXZlZF9hdBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASFAoHYm9vdF9pZBgEIAEoCUgAiAEBEhUKCGJ1aWxkX2lkGAUgASgJSAGIAQESEwoLZGlhZ25vc3RpY3MYBiADKAkSLwoFc3RhY2sYByADKAsyIC5zcGFya2x5LmFuYWx5dGljcy52MS5TdGFja0ZyYW1lEhMKBnJlYXNvbhgIIAEoCUgCiAEBEj0KCXJlZ2lzdGVycxgJIAMoCzIqLnNwYXJrbHkuYW5hbHl0aWNzLnYxLkNyYXNoLlJlZ2lzdGVyc0VudHJ5GjAKDlJlZ2lzdGVyc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAFCCgoIX2Jvb3RfaWRCCwoJX2J1aWxkX2lkQgkKB19yZWFzb24i+wEKEUdldFN1bW1hcnlSZXF1ZXN0EhsKB3BhcmtfaWQYASABKAlCCLpIBXIDsAEBSAASQwoJZ3JvdXBfaWRzGAIgASgLMi4uc3BhcmtseS5hbmFseXRpY3MudjEuR2V0U3VtbWFyeVJlcXVlc3QuR3JvdXBzSAASNwoJdGltZXJhbmdlGAMgASgLMh8uc3BhcmtseS5hbmFseXRpY3MudjEuVGltZVJhbmdlSAGIAQEaLAoGR3JvdXBzEiIKCWdyb3VwX2lkcxgBIAMoCUIPukgMkgEJCAEiBXIDsAEBQg8KBm9iamVjdBIFukgCCAFCDAoKX3RpbWVyYW5nZSKoAQoSR2V0U3VtbWFyeVJlc3BvbnNlEhUKDXRvdGFsX2RldmljZXMYASABKAMSFgoOb25saW5lX2RldmljZXMYAiABKAMSFQoNZXJyb3JfZGV2aWNlcxgDIAEoAxIdChV0b3RhbF9pbmNpZGVudHNfY291bnQYBCABKAMSLQoJdGltZXN0YW1wGAUgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJZChhHZXREZXZpY2VzU3VtbWFyeVJlcXVlc3QSGQoHcGFya19pZBgBIAEoCUIIukgFcgOwAQESIgoJZ3JvdXBfaWRzGAIgAygJQg+6SAySAQkIASIFcgOwAQEi8AEKGUdldERldmljZXNTdW1tYXJ5UmVzcG9uc2USTgoHZGV2aWNlcxgBIAMoCzI9LnNwYXJrbHkuYW5hbHl0aWNzLnYxLkdldERldmljZXNTdW1tYXJ5UmVzcG9uc2UuRGV2aWNlU3VtbWFyeRItCgl0aW1lc3RhbXAYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wGlQKDURldmljZVN1bW1hcnkSEQoJZGV2aWNlX2lkGAEgASgJEjAKDGxhc3Rfc2Vlbl9hdBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiegoUQW5hbHl6ZURldmljZVJlcXVlc3QSGwoJZGV2aWNlX2lkGAEgASgJQgi6SAVyA7ABARI3Cgl0aW1lcmFuZ2UYAiABKAsyHy5zcGFya2x5LmFuYWx5dGljcy52MS5UaW1lUmFuZ2VIAIgBAUIMCgpfdGltZXJhbmdlIuIDChVBbmFseXplRGV2aWNlUmVzcG9uc2USEQoJZGV2aWNlX2lkGAEgASgJEi0KB21ldHJpY3MYAiADKAsyHC5zcGFya2x5LmFuYWx5dGljcy52MS5NZXRyaWMSMwoKbG9nc19jb3VudBgDIAEoCzIfLnNwYXJrbHkuYW5hbHl0aWNzLnYxLkxvZ3NDb3VudBInCgRsb2dzGAQgAygLMhkuc3BhcmtseS5hbmFseXRpY3MudjEuTG9nEikKBWJvb3RzGAUgAygLMhouc3BhcmtseS5hbmFseXRpY3MudjEuQm9vdBIsCgdjcmFzaGVzGAYgAygLMhsuc3BhcmtseS5hbmFseXRpY3MudjEuQ3Jhc2gSLQoJdGltZXN0YW1wGAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIxCglpbmNpZGVudHMYCCADKAsyHi5zcGFya2x5LmFuYWx5dGljcy52MS5JbmNpZGVudBJQCgttbF9pbnNpZ2h0cxgJIAEoCzI2LnNwYXJrbHkuYW5hbHl0aWNzLnYxLkFuYWx5emVEZXZpY2VSZXNwb25zZS5NTEluc2lnaHRzSACIAQEaDAoKTUxJbnNpZ2h0c0IOCgxfbWxfaW5zaWdodHMidgoSQW5hbHl6ZVBhcmtSZXF1ZXN0EhkKB3BhcmtfaWQYASABKAlCCLpIBXIDsAEBEjcKCXRpbWVyYW5nZRgCIAEoCzIfLnNwYXJrbHkuYW5hbHl0aWNzLnYxLlRpbWVSYW5nZUgAiAEBQgwKCl90aW1lcmFuZ2Ui9QQKE0FuYWx5emVQYXJrUmVzcG9uc2USDwoHcGFya19pZBgBIAEoCRIVCg1kZXZpY2VzX2NvdW50GAIgASgDEhIKCmRldmljZXNfdXAYAyABKAMSFAoMZGV2aWNlc19kb3duGAQgASgDEjMKCmxvZ3NfY291bnQYBiABKAsyHy5zcGFya2x5LmFuYWx5dGljcy52MS5Mb2dzQ291bnQSJwoEbG9ncxgHIAMoCzIZLnNwYXJrbHkuYW5hbHl0aWNzLnYxLkxvZxIPCgdtZXNzYWdlGAggASgJEi0KCXRpbWVzdGFtcBgJIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASHQoVdG90YWxfaW5jaWRlbnRzX2NvdW50GAogASgDEjUKEWZpcnN0X2luY2lkZW50X2F0GAsgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBI0ChBsYXN0X2luY2lkZW50X2F0GAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBI4ChByZWNlbnRfaW5jaWRlbnRzGA0gAygLMh4uc3BhcmtseS5hbmFseXRpY3MudjEuSW5jaWRlbnQSUwoMY2hhcnRfcG9pbnRzGA4gAygLMj0uc3BhcmtseS5hbmFseXRpY3MudjEuQW5hbHl6ZVBhcmtSZXNwb25zZS5JbmNpZGVudHNDaGFydFBvaW50GlMKE0luY2lkZW50c0NoYXJ0UG9pbnQSDQoFY291bnQYASABKAMSLQoJdGltZXN0YW1wGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCLVAgoTR2V0SW5jaWRlbnRzUmVxdWVzdBIZCgdwYXJrX2lkGAEgASgJQgi6SAVyA7ABARIfCghncm91cF9pZBgCIAEoCUIIukgFcgOwAQFIAIgBARIgCglkZXZpY2VfaWQYAyABKAlCCLpIBXIDsAEBSAGIAQESHwoIaXNzdWVfaWQYBCABKAlCCLpIBXIDsAEBSAKIAQESHQoFbGltaXQYBSABKAVCCbpIBhoEGGQoAUgDiAEBEhwKBm9mZnNldBgGIAEoBUIHukgEGgIoAEgEiAEBEjcKCXRpbWVyYW5nZRgHIAEoCzIfLnNwYXJrbHkuYW5hbHl0aWNzLnYxLlRpbWVSYW5nZUgFiAEBQgsKCV9ncm91cF9pZEIMCgpfZGV2aWNlX2lkQgsKCV9pc3N1ZV9pZEIICgZfbGltaXRCCQoHX29mZnNldEIMCgpfdGltZXJhbmdlIoABChRHZXRJbmNpZGVudHNSZXNwb25zZRIxCglpbmNpZGVudHMYASADKAsyHi5zcGFya2x5LmFuYWx5dGljcy52MS5JbmNpZGVudBIUCgdtZXNzYWdlGAIgASgJSACIAQESEwoLdG90YWxfY291bnQYAyABKANCCgoIX21lc3NhZ2UqxgEKEEluY2lkZW50U2V2ZXJpdHkSIQodSU5DSURFTlRfU0VWRVJJVFlfVU5TUEVDSUZJRUQQABIaChZJTkNJREVOVF9TRVZFUklUWV9JTkZPEAESGQoVSU5DSURFTlRfU0VWRVJJVFlfTE9XEAISHAoYSU5DSURFTlRfU0VWRVJJVFlfTUVESVVNEAMSGgoWSU5DSURFTlRfU0VWRVJJVFlfSElHSBAEEh4KGklOQ0lERU5UX1NFVkVSSVRZX0NSSVRJQ0FMEAUqoQEKCExvZ0xldmVsEhkKFUxPR19MRVZFTF9VTlNQRUNJRklFRBAAEhMKD0xPR19MRVZFTF9UUkFDRRABEhMKD0xPR19MRVZFTF9ERUJVRxACEhIKDkxPR19MRVZFTF9JTkZPEAMSEgoOTE9HX0xFVkVMX1dBUk4QBBITCg9MT0dfTEVWRUxfRVJST1IQBRITCg9MT0dfTEVWRUxfRkFUQUwQBjKeBAoQQW5hbHl0aWNzU2VydmljZRJfCgpHZXRTdW1tYXJ5Eicuc3BhcmtseS5hbmFseXRpY3MudjEuR2V0U3VtbWFyeVJlcXVlc3QaKC5zcGFya2x5LmFuYWx5dGljcy52MS5HZXRTdW1tYXJ5UmVzcG9uc2USdAoRR2V0RGV2aWNlc1N1bW1hcnkSLi5zcGFya2x5LmFuYWx5dGljcy52MS5HZXREZXZpY2VzU3VtbWFyeVJlcXVlc3QaLy5zcGFya2x5LmFuYWx5dGljcy52MS5HZXREZXZpY2VzU3VtbWFyeVJlc3BvbnNlEmIKC0FuYWx5emVQYXJrEiguc3BhcmtseS5hbmFseXRpY3MudjEuQW5hbHl6ZVBhcmtSZXF1ZXN0Gikuc3BhcmtseS5hbmFseXRpY3MudjEuQW5hbHl6ZVBhcmtSZXNwb25zZRJoCg1BbmFseXplRGV2aWNlEiouc3BhcmtseS5hbmFseXRpY3MudjEuQW5hbHl6ZURldmljZVJlcXVlc3QaKy5zcGFya2x5LmFuYWx5dGljcy52MS5BbmFseXplRGV2aWNlUmVzcG9uc2USZQoMR2V0SW5jaWRlbnRzEikuc3BhcmtseS5hbmFseXRpY3MudjEuR2V0SW5jaWRlbnRzUmVxdWVzdBoqLnNwYXJrbHkuYW5hbHl0aWNzLnYxLkdldEluY2lkZW50c1Jlc3BvbnNlQihaJnNwYXJrbHkvYW5hbHl0aWNzL3Byb3RvL3YxO2FuYWx5dGljc3YxYgZwcm90bzM',
     [file_buf_validate_validate, file_google_protobuf_timestamp],
   );
 
@@ -136,52 +136,47 @@ export const StackFrameSchema: GenMessage<StackFrame> =
  */
 export type Log = Message<'sparkly.analytics.v1.Log'> & {
   /**
-   * @generated from field: string id = 1;
-   */
-  id: string;
-
-  /**
-   * @generated from field: string device_id = 2;
+   * @generated from field: string device_id = 1;
    */
   deviceId: string;
 
   /**
-   * @generated from field: string park_id = 3;
+   * @generated from field: string park_id = 2;
    */
   parkId: string;
 
   /**
-   * @generated from field: repeated string group_ids = 4;
+   * @generated from field: repeated string group_ids = 3;
    */
   groupIds: string[];
 
   /**
-   * @generated from field: string build_id = 5;
+   * @generated from field: optional string build_id = 4;
    */
-  buildId: string;
+  buildId?: string | undefined;
 
   /**
-   * @generated from field: sparkly.analytics.v1.LogLevel level = 6;
+   * @generated from field: sparkly.analytics.v1.LogLevel level = 5;
    */
   level: LogLevel;
 
   /**
-   * @generated from field: string message = 7;
+   * @generated from field: string message = 6;
    */
   message: string;
 
   /**
-   * @generated from field: google.protobuf.Timestamp timestamp = 8;
+   * @generated from field: google.protobuf.Timestamp timestamp = 7;
    */
   timestamp?: Timestamp | undefined;
 
   /**
-   * @generated from field: repeated sparkly.analytics.v1.StackFrame stack = 9;
+   * @generated from field: repeated sparkly.analytics.v1.StackFrame stack = 8;
    */
   stack: StackFrame[];
 
   /**
-   * @generated from field: map<string, string> attributes = 10;
+   * @generated from field: map<string, string> attributes = 9;
    */
   attributes: { [key: string]: string };
 };
@@ -311,6 +306,117 @@ export const IncidentSchema: GenMessage<Incident> =
   messageDesc(file_analytics_proto_service, 5);
 
 /**
+ * @generated from message sparkly.analytics.v1.Boot
+ */
+export type Boot = Message<'sparkly.analytics.v1.Boot'> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string device_id = 2;
+   */
+  deviceId: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp received_at = 3;
+   */
+  receivedAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: optional string build_id = 4;
+   */
+  buildId?: string | undefined;
+
+  /**
+   * @generated from field: repeated string diagnostics = 5;
+   */
+  diagnostics: string[];
+
+  /**
+   * @generated from field: string reset_reason = 6;
+   */
+  resetReason: string;
+
+  /**
+   * @generated from field: string firmware_version = 7;
+   */
+  firmwareVersion: string;
+
+  /**
+   * @generated from field: string agent_version = 8;
+   */
+  agentVersion: string;
+};
+
+/**
+ * Describes the message sparkly.analytics.v1.Boot.
+ * Use `create(BootSchema)` to create a new message.
+ */
+export const BootSchema: GenMessage<Boot> =
+  /*@__PURE__*/
+  messageDesc(file_analytics_proto_service, 6);
+
+/**
+ * @generated from message sparkly.analytics.v1.Crash
+ */
+export type Crash = Message<'sparkly.analytics.v1.Crash'> & {
+  /**
+   * @generated from field: string park_id = 1;
+   */
+  parkId: string;
+
+  /**
+   * @generated from field: string device_id = 2;
+   */
+  deviceId: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp received_at = 3;
+   */
+  receivedAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: optional string boot_id = 4;
+   */
+  bootId?: string | undefined;
+
+  /**
+   * @generated from field: optional string build_id = 5;
+   */
+  buildId?: string | undefined;
+
+  /**
+   * @generated from field: repeated string diagnostics = 6;
+   */
+  diagnostics: string[];
+
+  /**
+   * @generated from field: repeated sparkly.analytics.v1.StackFrame stack = 7;
+   */
+  stack: StackFrame[];
+
+  /**
+   * @generated from field: optional string reason = 8;
+   */
+  reason?: string | undefined;
+
+  /**
+   * @generated from field: map<string, string> registers = 9;
+   */
+  registers: { [key: string]: string };
+};
+
+/**
+ * Describes the message sparkly.analytics.v1.Crash.
+ * Use `create(CrashSchema)` to create a new message.
+ */
+export const CrashSchema: GenMessage<Crash> =
+  /*@__PURE__*/
+  messageDesc(file_analytics_proto_service, 7);
+
+/**
  * @generated from message sparkly.analytics.v1.GetSummaryRequest
  */
 export type GetSummaryRequest = Message<'sparkly.analytics.v1.GetSummaryRequest'> & {
@@ -346,7 +452,7 @@ export type GetSummaryRequest = Message<'sparkly.analytics.v1.GetSummaryRequest'
  */
 export const GetSummaryRequestSchema: GenMessage<GetSummaryRequest> =
   /*@__PURE__*/
-  messageDesc(file_analytics_proto_service, 6);
+  messageDesc(file_analytics_proto_service, 8);
 
 /**
  * @generated from message sparkly.analytics.v1.GetSummaryRequest.Groups
@@ -364,7 +470,7 @@ export type GetSummaryRequest_Groups = Message<'sparkly.analytics.v1.GetSummaryR
  */
 export const GetSummaryRequest_GroupsSchema: GenMessage<GetSummaryRequest_Groups> =
   /*@__PURE__*/
-  messageDesc(file_analytics_proto_service, 6, 0);
+  messageDesc(file_analytics_proto_service, 8, 0);
 
 /**
  * @generated from message sparkly.analytics.v1.GetSummaryResponse
@@ -402,43 +508,21 @@ export type GetSummaryResponse = Message<'sparkly.analytics.v1.GetSummaryRespons
  */
 export const GetSummaryResponseSchema: GenMessage<GetSummaryResponse> =
   /*@__PURE__*/
-  messageDesc(file_analytics_proto_service, 7);
+  messageDesc(file_analytics_proto_service, 9);
 
 /**
  * @generated from message sparkly.analytics.v1.GetDevicesSummaryRequest
  */
 export type GetDevicesSummaryRequest = Message<'sparkly.analytics.v1.GetDevicesSummaryRequest'> & {
   /**
-   * @generated from oneof sparkly.analytics.v1.GetDevicesSummaryRequest.object
+   * @generated from field: string park_id = 1;
    */
-  object:
-    | {
-        /**
-         * @generated from field: string park_id = 1;
-         */
-        value: string;
-        case: 'parkId';
-      }
-    | {
-        /**
-         * @generated from field: sparkly.analytics.v1.GetDevicesSummaryRequest.Groups group_ids = 2;
-         */
-        value: GetDevicesSummaryRequest_Groups;
-        case: 'groupIds';
-      }
-    | {
-        /**
-         * @generated from field: sparkly.analytics.v1.GetDevicesSummaryRequest.Builds build_ids = 3;
-         */
-        value: GetDevicesSummaryRequest_Builds;
-        case: 'buildIds';
-      }
-    | { case: undefined; value?: undefined };
+  parkId: string;
 
   /**
-   * @generated from field: optional sparkly.analytics.v1.TimeRange timerange = 4;
+   * @generated from field: repeated string group_ids = 2;
    */
-  timerange?: TimeRange | undefined;
+  groupIds: string[];
 };
 
 /**
@@ -447,45 +531,7 @@ export type GetDevicesSummaryRequest = Message<'sparkly.analytics.v1.GetDevicesS
  */
 export const GetDevicesSummaryRequestSchema: GenMessage<GetDevicesSummaryRequest> =
   /*@__PURE__*/
-  messageDesc(file_analytics_proto_service, 8);
-
-/**
- * @generated from message sparkly.analytics.v1.GetDevicesSummaryRequest.Groups
- */
-export type GetDevicesSummaryRequest_Groups =
-  Message<'sparkly.analytics.v1.GetDevicesSummaryRequest.Groups'> & {
-    /**
-     * @generated from field: repeated string group_ids = 1;
-     */
-    groupIds: string[];
-  };
-
-/**
- * Describes the message sparkly.analytics.v1.GetDevicesSummaryRequest.Groups.
- * Use `create(GetDevicesSummaryRequest_GroupsSchema)` to create a new message.
- */
-export const GetDevicesSummaryRequest_GroupsSchema: GenMessage<GetDevicesSummaryRequest_Groups> =
-  /*@__PURE__*/
-  messageDesc(file_analytics_proto_service, 8, 0);
-
-/**
- * @generated from message sparkly.analytics.v1.GetDevicesSummaryRequest.Builds
- */
-export type GetDevicesSummaryRequest_Builds =
-  Message<'sparkly.analytics.v1.GetDevicesSummaryRequest.Builds'> & {
-    /**
-     * @generated from field: repeated string build_ids = 1;
-     */
-    buildIds: string[];
-  };
-
-/**
- * Describes the message sparkly.analytics.v1.GetDevicesSummaryRequest.Builds.
- * Use `create(GetDevicesSummaryRequest_BuildsSchema)` to create a new message.
- */
-export const GetDevicesSummaryRequest_BuildsSchema: GenMessage<GetDevicesSummaryRequest_Builds> =
-  /*@__PURE__*/
-  messageDesc(file_analytics_proto_service, 8, 1);
+  messageDesc(file_analytics_proto_service, 10);
 
 /**
  * @generated from message sparkly.analytics.v1.GetDevicesSummaryResponse
@@ -509,7 +555,7 @@ export type GetDevicesSummaryResponse =
  */
 export const GetDevicesSummaryResponseSchema: GenMessage<GetDevicesSummaryResponse> =
   /*@__PURE__*/
-  messageDesc(file_analytics_proto_service, 9);
+  messageDesc(file_analytics_proto_service, 11);
 
 /**
  * @generated from message sparkly.analytics.v1.GetDevicesSummaryResponse.DeviceSummary
@@ -522,12 +568,7 @@ export type GetDevicesSummaryResponse_DeviceSummary =
     deviceId: string;
 
     /**
-     * @generated from field: string build_id = 2;
-     */
-    buildId: string;
-
-    /**
-     * @generated from field: google.protobuf.Timestamp last_seen_at = 3;
+     * @generated from field: google.protobuf.Timestamp last_seen_at = 2;
      */
     lastSeenAt?: Timestamp | undefined;
   };
@@ -538,7 +579,7 @@ export type GetDevicesSummaryResponse_DeviceSummary =
  */
 export const GetDevicesSummaryResponse_DeviceSummarySchema: GenMessage<GetDevicesSummaryResponse_DeviceSummary> =
   /*@__PURE__*/
-  messageDesc(file_analytics_proto_service, 9, 0);
+  messageDesc(file_analytics_proto_service, 11, 0);
 
 /**
  * @generated from message sparkly.analytics.v1.AnalyzeDeviceRequest
@@ -561,7 +602,7 @@ export type AnalyzeDeviceRequest = Message<'sparkly.analytics.v1.AnalyzeDeviceRe
  */
 export const AnalyzeDeviceRequestSchema: GenMessage<AnalyzeDeviceRequest> =
   /*@__PURE__*/
-  messageDesc(file_analytics_proto_service, 10);
+  messageDesc(file_analytics_proto_service, 12);
 
 /**
  * @generated from message sparkly.analytics.v1.AnalyzeDeviceResponse
@@ -573,47 +614,42 @@ export type AnalyzeDeviceResponse = Message<'sparkly.analytics.v1.AnalyzeDeviceR
   deviceId: string;
 
   /**
-   * @generated from field: string park_id = 2;
-   */
-  parkId: string;
-
-  /**
-   * @generated from field: string build_id = 3;
-   */
-  buildId: string;
-
-  /**
-   * @generated from field: repeated sparkly.analytics.v1.Metric metrics = 4;
+   * @generated from field: repeated sparkly.analytics.v1.Metric metrics = 2;
    */
   metrics: Metric[];
 
   /**
-   * @generated from field: sparkly.analytics.v1.LogsCount logs_count = 5;
+   * @generated from field: sparkly.analytics.v1.LogsCount logs_count = 3;
    */
   logsCount?: LogsCount | undefined;
 
   /**
-   * @generated from field: repeated sparkly.analytics.v1.Log logs = 6;
+   * @generated from field: repeated sparkly.analytics.v1.Log logs = 4;
    */
   logs: Log[];
 
   /**
-   * @generated from field: optional string message = 7;
+   * @generated from field: repeated sparkly.analytics.v1.Boot boots = 5;
    */
-  message?: string | undefined;
+  boots: Boot[];
 
   /**
-   * @generated from field: google.protobuf.Timestamp timestamp = 8;
+   * @generated from field: repeated sparkly.analytics.v1.Crash crashes = 6;
+   */
+  crashes: Crash[];
+
+  /**
+   * @generated from field: google.protobuf.Timestamp timestamp = 7;
    */
   timestamp?: Timestamp | undefined;
 
   /**
-   * @generated from field: repeated sparkly.analytics.v1.Incident incidents = 9;
+   * @generated from field: repeated sparkly.analytics.v1.Incident incidents = 8;
    */
   incidents: Incident[];
 
   /**
-   * @generated from field: optional sparkly.analytics.v1.AnalyzeDeviceResponse.MLInsights ml_insights = 10;
+   * @generated from field: optional sparkly.analytics.v1.AnalyzeDeviceResponse.MLInsights ml_insights = 9;
    */
   mlInsights?: AnalyzeDeviceResponse_MLInsights | undefined;
 };
@@ -624,7 +660,7 @@ export type AnalyzeDeviceResponse = Message<'sparkly.analytics.v1.AnalyzeDeviceR
  */
 export const AnalyzeDeviceResponseSchema: GenMessage<AnalyzeDeviceResponse> =
   /*@__PURE__*/
-  messageDesc(file_analytics_proto_service, 11);
+  messageDesc(file_analytics_proto_service, 13);
 
 /**
  * @generated from message sparkly.analytics.v1.AnalyzeDeviceResponse.MLInsights
@@ -638,7 +674,7 @@ export type AnalyzeDeviceResponse_MLInsights =
  */
 export const AnalyzeDeviceResponse_MLInsightsSchema: GenMessage<AnalyzeDeviceResponse_MLInsights> =
   /*@__PURE__*/
-  messageDesc(file_analytics_proto_service, 11, 0);
+  messageDesc(file_analytics_proto_service, 13, 0);
 
 /**
  * @generated from message sparkly.analytics.v1.AnalyzeParkRequest
@@ -661,7 +697,7 @@ export type AnalyzeParkRequest = Message<'sparkly.analytics.v1.AnalyzeParkReques
  */
 export const AnalyzeParkRequestSchema: GenMessage<AnalyzeParkRequest> =
   /*@__PURE__*/
-  messageDesc(file_analytics_proto_service, 12);
+  messageDesc(file_analytics_proto_service, 14);
 
 /**
  * @generated from message sparkly.analytics.v1.AnalyzeParkResponse
@@ -739,7 +775,7 @@ export type AnalyzeParkResponse = Message<'sparkly.analytics.v1.AnalyzeParkRespo
  */
 export const AnalyzeParkResponseSchema: GenMessage<AnalyzeParkResponse> =
   /*@__PURE__*/
-  messageDesc(file_analytics_proto_service, 13);
+  messageDesc(file_analytics_proto_service, 15);
 
 /**
  * @generated from message sparkly.analytics.v1.AnalyzeParkResponse.IncidentsChartPoint
@@ -763,7 +799,7 @@ export type AnalyzeParkResponse_IncidentsChartPoint =
  */
 export const AnalyzeParkResponse_IncidentsChartPointSchema: GenMessage<AnalyzeParkResponse_IncidentsChartPoint> =
   /*@__PURE__*/
-  messageDesc(file_analytics_proto_service, 13, 0);
+  messageDesc(file_analytics_proto_service, 15, 0);
 
 /**
  * @generated from message sparkly.analytics.v1.GetIncidentsRequest
@@ -811,7 +847,7 @@ export type GetIncidentsRequest = Message<'sparkly.analytics.v1.GetIncidentsRequ
  */
 export const GetIncidentsRequestSchema: GenMessage<GetIncidentsRequest> =
   /*@__PURE__*/
-  messageDesc(file_analytics_proto_service, 14);
+  messageDesc(file_analytics_proto_service, 16);
 
 /**
  * @generated from message sparkly.analytics.v1.GetIncidentsResponse
@@ -839,7 +875,7 @@ export type GetIncidentsResponse = Message<'sparkly.analytics.v1.GetIncidentsRes
  */
 export const GetIncidentsResponseSchema: GenMessage<GetIncidentsResponse> =
   /*@__PURE__*/
-  messageDesc(file_analytics_proto_service, 15);
+  messageDesc(file_analytics_proto_service, 17);
 
 /**
  * @generated from enum sparkly.analytics.v1.IncidentSeverity
