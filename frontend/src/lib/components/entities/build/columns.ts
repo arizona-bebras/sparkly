@@ -1,78 +1,48 @@
 import { createColumnHelper, renderComponent } from '@tanstack/svelte-table';
-import type { Build } from '$proto';
+import type { Build, Release } from '$proto';
 import type { DataTableFeatures } from '$lib/components/ui/data-table/data-table-features.js';
-import BuildActionsCell from './cells/BuildActionsCell.svelte';
+import SupplyDate from '../supply/SupplyDate.svelte';
+import { supplyHref } from '../supply/supply-view.js';
+import BuildNameCell from './cells/BuildNameCell.svelte';
 import BuildCommitCell from './cells/BuildCommitCell.svelte';
-import BuildDateCell from './cells/BuildDateCell.svelte';
-import BuildVersionCell from './cells/BuildVersionCell.svelte';
+import BuildReleaseCell from './cells/BuildReleaseCell.svelte';
 
 const columnHelper = createColumnHelper<DataTableFeatures, Build>();
 
-function formatTimestamp(ts?: { seconds: bigint; nanos: number }): string {
-  if (!ts || Number(ts.seconds) === 0) return '—';
-  const ms = Number(ts.seconds) * 1000 + Math.floor(ts.nanos / 1_000_000);
-  const date = new Date(ms);
-  return new Intl.DateTimeFormat('ru-RU', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-  }).format(date);
-}
-
-export interface BuildColumnCallbacks {
-  onViewDetails?: (build: Build) => void;
-  onDelete?: (build: Build) => void;
-}
-
-export function createColumns(callbacks: BuildColumnCallbacks = {}) {
+export function buildColumns(getSearch: () => string, getReleases: () => Map<string, Release>) {
   return columnHelper.columns([
-    columnHelper.accessor('releaseId', {
-      header: 'Релиз',
-      filterFn: (row, _columnId, filterValue) => {
-        const q = String(filterValue ?? '')
-          .toLowerCase()
-          .trim();
-        if (!q) return true;
-        return (
-          row.original.releaseId.toLowerCase().includes(q) ||
-          row.original.commit.toLowerCase().includes(q) ||
-          row.original.id.toLowerCase().includes(q)
-        );
-      },
+    columnHelper.accessor('id', {
+      header: 'Сборка',
       cell: ({ row }) =>
-        renderComponent(BuildVersionCell, {
-          version: row.original.releaseId,
-          id: row.original.id,
+        renderComponent(BuildNameCell, {
+          build: row.original,
+          href: supplyHref(row.original.parkId, 'builds', row.original.id, getSearch()),
+        }),
+    }),
+    columnHelper.accessor('releaseId', {
+      header: 'Версия релиза',
+      cell: ({ row }) =>
+        renderComponent(BuildReleaseCell, {
+          parkId: row.original.parkId,
+          id: row.original.releaseId,
+          release: getReleases().get(row.original.releaseId),
         }),
     }),
     columnHelper.accessor('commit', {
-      header: 'Git коммит',
+      header: 'Git-коммит',
+      cell: ({ getValue }) => renderComponent(BuildCommitCell, { commit: getValue() }),
+    }),
+    columnHelper.display({
+      id: 'artifacts',
+      header: 'Артефакты',
       cell: ({ row }) =>
-        renderComponent(BuildCommitCell, {
-          commit: row.original.commit,
-        }),
+        [row.original.elfObjectKey && 'ELF', row.original.dwarfObjectKey && 'DWARF']
+          .filter(Boolean)
+          .join(' · ') || 'Нет',
     }),
     columnHelper.accessor('createdAt', {
       header: 'Дата создания',
-      cell: ({ row }) =>
-        renderComponent(BuildDateCell, {
-          time: formatTimestamp(row.original.createdAt),
-        }),
-    }),
-    columnHelper.display({
-      id: 'actions',
-      header: '',
-      cell: ({ row }) =>
-        renderComponent(BuildActionsCell, {
-          build: row.original,
-          onViewDetails: () => callbacks.onViewDetails?.(row.original),
-          onDelete: () => callbacks.onDelete?.(row.original),
-        }),
+      cell: ({ getValue }) => renderComponent(SupplyDate, { value: getValue() }),
     }),
   ]);
 }
-
-export const columns = createColumns();

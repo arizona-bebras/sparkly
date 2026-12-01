@@ -16,7 +16,22 @@
   const base = $derived(`/control-panel/${parkId}`);
   const section = $derived(consoleSection(page.url.pathname, parkId));
   const sectionHref = $derived(section.path ? `${base}/${section.path}` : base);
-  const inDetail = $derived(!!(page.params.issue_id || page.params.device_id));
+  const inDetail = $derived(
+    !!(
+      page.params.issue_id ||
+      page.params.device_id ||
+      page.params.build_id ||
+      page.params.release_id ||
+      page.route.id?.endsWith('/releases/new')
+    ),
+  );
+  const detailLabel = $derived(
+    page.route.id?.endsWith('/releases/new')
+      ? 'Новый релиз'
+      : page.route.id?.endsWith('/edit')
+        ? 'Редактирование'
+        : 'Детали',
+  );
   const parksQuery = createQuery(() => ({
     queryKey: ['parks'],
     queryFn: ({ signal }) => client.park.getAllParks({}, { signal }),
@@ -56,7 +71,7 @@
             class="shrink-0 rounded-sm font-medium text-signal hover:underline">{section.label}</a
           >
           <ChevronRight class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-          <span class="truncate font-medium" aria-current="page">Детали</span>
+          <span class="truncate font-medium" aria-current="page">{detailLabel}</span>
         {:else}
           <span class="truncate font-medium" aria-current="page">{section.label}</span>
         {/if}

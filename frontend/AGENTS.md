@@ -45,8 +45,8 @@ frontend/
 │   │           ├── device/         # Реестр устройств, карточка, хронология и журнал
 │   │           ├── group/          # Группы устройств (GroupList, ...)
 │   │           ├── issue/          # Проблемы и трейсы (IssueList, IssueFilters, IssueDetails)
-│   │           ├── build/          # Сборки (BuildList, BuildFilters, BuildDetailsDialog, columns, cells)
-│   │           ├── release/        # Релизы (ReleaseTimeline, ReleaseFilters)
+│   │           ├── build/          # Реестр и карточка сборок
+│   │           ├── release/        # Таблица, история, карточка и редактор релизов
 │   │           ├── park/           # Парки (ParkList, ParkDialog)
 │   │           └── sidebar/        # Боковое меню и профиль (app-sidebar, nav-user)
 │   └── routes/                     # Страницы маршрутов SvelteKit
@@ -166,7 +166,7 @@ Debounce предназначен для ограничения частоты �
 
 ### Когда ОБЯЗАТЕЛЕН `DebouncedInput` (задержка 350 мс):
 
-- В строках поиска и текстовых фильтрах, изменение которых **отправляет RPC/HTTP-запрос на сервер** (например, поиск по названию в `ReleaseTimeline`, поиск по коммиту в `BuildFilters`, поиск по устройствам в `DeviceList`).
+- В строках поиска и текстовых фильтрах, изменение которых сразу **отправляет RPC/HTTP-запрос на сервер**. Для фильтров с кнопкой «Применить» задержка не нужна.
 - Использовать: `import { DebouncedInput } from '$lib/components/ui/debounced-input/index.js';`.
 
 ### Когда используется обычный `Input` (БЕЗ debounce):
