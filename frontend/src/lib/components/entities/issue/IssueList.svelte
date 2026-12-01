@@ -1,7 +1,6 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
   import { page } from '$app/state';
-  import { client } from '$proto';
   import { createQuery } from '@tanstack/svelte-query';
   import { RefreshCw } from '@lucide/svelte';
   import { Button } from '$lib/components/ui/button/index.js';
@@ -11,7 +10,7 @@
   import { Skeleton } from '$lib/components/ui/skeleton/index.js';
   import { createColumns } from './columns.js';
   import IssueFilters from './IssueFilters.svelte';
-  import { issueTimeBounds, readIssueView, sortIssues } from './issue-view.js';
+  import { issuesQueryOptions, readIssueView, sortIssues } from './issue-view.js';
 
   let { parkId }: { parkId: string } = $props();
 
@@ -19,28 +18,14 @@
   const columns = createColumns(() => page.url.search);
   const view = $derived(readIssueView(page.url.searchParams));
   const severity = $derived(view.severities.length === 1 ? view.severities[0] : undefined);
-  const from = $derived(view.range?.start?.toString());
-  const to = $derived(view.range?.end?.toString());
   const hasFilters = $derived(Boolean(view.search || view.range || view.severities.length));
 
-  const issuesQuery = createQuery(() => {
-    const request = {
-      parkId,
-      title: view.search || undefined,
-      isResolved: view.status === 'all' ? undefined : view.status === 'resolved',
-      severity,
-      ...issueTimeBounds(view.range),
-    };
-
-    return {
-      queryKey: ['issues', parkId, view.status, severity, from, to, request.title],
-      queryFn: ({ signal }) => client.issue.getIssues(request, { signal }),
-      placeholderData: (previous, previousQuery) =>
-        previousQuery?.queryKey[1] === request.parkId ? previous : undefined,
-      staleTime: 60_000,
-      enabled: !!parkId,
-    };
-  });
+  const issuesQuery = createQuery(() => ({
+    ...issuesQueryOptions(parkId, view, severity),
+    placeholderData: (previous, previousQuery) =>
+      previousQuery?.queryKey[1] === parkId ? previous : undefined,
+    enabled: !!parkId,
+  }));
 
   const issues = $derived.by(() => {
     const rows = issuesQuery.data?.issues;

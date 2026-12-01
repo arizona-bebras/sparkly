@@ -94,7 +94,10 @@ func (r *ParkRepo) GetParkByID(ctx context.Context, userID, parkID uuid.UUID) (d
 
 func (r *ParkRepo) GetAllParks(ctx context.Context, userID uuid.UUID) ([]domain.Park, error) {
 	var parks []models.Park
-	if err := r.db.Scopes(scope.UserParkScope(userID)).Find(&parks).Error; err != nil {
+	if err := r.db.WithContext(ctx).
+		Scopes(scope.UserParkScope(userID)).
+		Select("parks.*, (SELECT count(*) FROM devices WHERE devices.park_id = parks.id) AS device_count").
+		Find(&parks).Error; err != nil {
 		return []domain.Park{}, fmt.Errorf("get parks db error: %w", err)
 	}
 

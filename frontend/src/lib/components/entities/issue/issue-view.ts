@@ -1,7 +1,7 @@
 import { timestampDate, timestampFromDate, type Timestamp } from '@bufbuild/protobuf/wkt';
 import type { DateRange } from 'bits-ui';
 import { getLocalTimeZone, parseDate } from '@internationalized/date';
-import { IssueSeverity, type Issue } from '$proto';
+import { client, IssueSeverity, type Issue } from '$proto';
 
 export const issueStatuses = [
   { value: 'open', label: 'Открытые' },
@@ -59,6 +59,33 @@ export function issueTimeBounds(range?: DateRange) {
   const toTime = timestampFromDate(to);
   toTime.nanos += 999_000;
   return { fromTime: timestampFromDate(from), toTime };
+}
+
+export function issuesQueryOptions(
+  parkId: string,
+  { status = 'open', search, range }: Partial<Pick<IssueView, 'status' | 'search' | 'range'>> = {},
+  severity?: IssueSeverity,
+) {
+  const request = {
+    parkId,
+    title: search || undefined,
+    isResolved: status === 'all' ? undefined : status === 'resolved',
+    severity,
+    ...issueTimeBounds(range),
+  };
+  return {
+    queryKey: [
+      'issues',
+      parkId,
+      status,
+      severity,
+      range?.start?.toString(),
+      range?.end?.toString(),
+      request.title,
+    ],
+    queryFn: ({ signal }: { signal: AbortSignal }) => client.issue.getIssues(request, { signal }),
+    staleTime: 60_000,
+  };
 }
 
 function readDate(value: string | null) {

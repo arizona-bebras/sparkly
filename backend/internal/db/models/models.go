@@ -49,6 +49,7 @@ type Park struct {
 	ID          uuid.UUID `gorm:"type:uuid;primaryKey"`
 	Name        string    `gorm:"not null"`
 	Description string
+	DeviceCount int32     `gorm:"->;-:migration"`
 	Users       []User    `gorm:"many2many:user_parks"`
 	Groups      []Group   `gorm:"foreignKey:ParkID;constraint:OnUpdate:CASCADE,OnDelete:CASCADE;"`
 	Devices     []Device  `gorm:"foreignKey:ParkID;constraint:OnUpdate:CASCADE,OnDelete:CASCADE;"`
@@ -64,9 +65,10 @@ func (Park) TableName() string {
 
 func (p Park) ToDomain() domain.Park {
 	return domain.Park{
-		ID:   p.ID,
-		Name: p.Name,
-		Desc: p.Description,
+		ID:          p.ID,
+		Name:        p.Name,
+		Desc:        p.Description,
+		DeviceCount: p.DeviceCount,
 	}
 }
 

@@ -88,6 +88,7 @@ func (h *ParkHandler) GetAllParks(ctx context.Context, r *pb.GetAllParksRequest)
 			Id:          domainPark.ID.String(),
 			Name:        domainPark.Name,
 			Description: domainPark.Desc,
+			DeviceCount: domainPark.DeviceCount,
 		}
 	}
 	return &pb.GetAllParksResponse{

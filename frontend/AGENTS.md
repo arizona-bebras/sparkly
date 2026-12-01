@@ -47,7 +47,7 @@ frontend/
 │   │           ├── issue/          # Проблемы и трейсы (IssueList, IssueFilters, IssueDetails)
 │   │           ├── build/          # Реестр и карточка сборок
 │   │           ├── release/        # Таблица, история, карточка и редактор релизов
-│   │           ├── park/           # Парки (ParkList, ParkDialog)
+│   │           ├── park/           # Список парков, обзор и подключение устройств
 │   │           └── sidebar/        # Боковое меню и профиль (app-sidebar, nav-user)
 │   └── routes/                     # Страницы маршрутов SvelteKit
 │       ├── +layout.svelte          # Главный лейаут (QueryClientProvider, тема)
