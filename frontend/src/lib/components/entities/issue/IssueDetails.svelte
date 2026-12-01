@@ -148,6 +148,9 @@
         {:else}
           <p class="px-4 py-4 text-sm text-muted-foreground">У этой проблемы нет описания.</p>
         {/if}
+        <p class="border-t px-4 py-3 text-sm text-muted-foreground">
+          Связанные события, устройства и логи пока недоступны.
+        </p>
       </section>
 
       <aside class="min-w-0 overflow-hidden rounded-lg border" aria-labelledby="issue-context">

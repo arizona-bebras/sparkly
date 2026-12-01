@@ -24,8 +24,8 @@
 ```
 frontend/
 ├── proto/                          # ConnectRPC клиент и сгенерированные Protobuf типы
-│   ├── client.ts                   # Экспорт инстанса client = { user, park, device, issue, build, release }
-│   └── gen/                        # Сгенерированные .ts файлы из backend/proto/service.proto
+│   ├── client.ts                   # Клиенты backend и analytics
+│   └── gen/                        # TypeScript из protobuf-контрактов backend и analytics
 ├── src/
 │   ├── app.html                    # Базовый HTML-шаблон
 │   ├── app.css                     # Глобальные стили Tailwind 4 и переменные темы
@@ -42,7 +42,7 @@ frontend/
 │   │       │   ├── signin/
 │   │       │   └── signup/
 │   │       └── entities/           # Доменно-изолированные компоненты сущностей
-│   │           ├── device/         # Устройства (DeviceList, DeviceFilters, columns, cells)
+│   │           ├── device/         # Реестр устройств, карточка, хронология и журнал
 │   │           ├── group/          # Группы устройств (GroupList, ...)
 │   │           ├── issue/          # Проблемы и трейсы (IssueList, IssueFilters, IssueDetails)
 │   │           ├── build/          # Сборки (BuildList, BuildFilters, BuildDetailsDialog, columns, cells)

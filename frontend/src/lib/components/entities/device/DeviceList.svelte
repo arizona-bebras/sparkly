@@ -1,184 +1,239 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
   import { page } from '$app/state';
+  import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
+  import { Folder, RefreshCw, Search } from '@lucide/svelte';
   import { client } from '$proto';
-  import { createQuery, keepPreviousData, useQueryClient } from '@tanstack/svelte-query';
-  import { CircleAlert, RefreshCw } from '@lucide/svelte';
-  import { Button } from '$lib/components/ui/button/index.js';
+  import { Button, buttonVariants } from '$lib/components/ui/button/index.js';
+  import * as DropdownMenu from '$lib/components/ui/dropdown-menu/index.js';
+  import { Input } from '$lib/components/ui/input/index.js';
   import { Skeleton } from '$lib/components/ui/skeleton/index.js';
   import DataTable from '$lib/components/ui/data-table/data-table.svelte';
-  import { columns } from './columns.js';
-  import DeviceFilters from './DeviceFilters.svelte';
+  import FeedbackState from '$lib/components/ui/feedback-state.svelte';
+  import PageHeader from '$lib/components/ui/page-header.svelte';
+  import { deviceColumns } from './columns.js';
+  import { devicePageSize, uuidPattern } from './device-view.js';
 
   let { parkId }: { parkId: string } = $props();
-
-  const queryClient = useQueryClient();
-
-  function getUrlGroups(): string[] {
+  const appliedSearch = $derived((page.url.searchParams.get('q') ?? '').trim());
+  const groupIds = $derived.by(() => {
     const groups = page.url.searchParams.getAll('group');
-    if (groups.length > 0) return groups;
-    const single = page.url.searchParams.get('group_id') ?? page.url.searchParams.get('group');
-    return single ? [single] : [];
+    const legacy = page.url.searchParams.get('group_id');
+    return [
+      ...new Set(
+        (groups.length || !legacy ? groups : [legacy]).filter((id) => uuidPattern.test(id)),
+      ),
+    ];
+  });
+  const rawPage = $derived(Number(page.url.searchParams.get('page')));
+  const requestedIndex = $derived(Number.isSafeInteger(rawPage) ? Math.max(0, rawPage - 1) : 0);
+  let draftSearch = $state('');
+  $effect(() => {
+    draftSearch = appliedSearch;
+  });
+
+  function updateView(search: string, groups: string[], index = 0, replaceState = true) {
+    const url = new URL(page.url);
+    url.search = '';
+    if (search) url.searchParams.set('q', search);
+    for (const id of groups) url.searchParams.append('group', id);
+    if (index) url.searchParams.set('page', String(index + 1));
+    if (url.search !== page.url.search)
+      void goto(url, { replaceState, keepFocus: true, noScroll: true });
   }
 
-  let selectedGroupIds = $state<string[]>(getUrlGroups());
-  let selectedBuildIds = $state<string[]>([]);
-  let searchQuery = $state('');
-  let lastUrlKey = $state(getUrlGroups().slice().sort().join(','));
-
-  $effect(() => {
-    const fromUrl = getUrlGroups();
-    const currentUrlKey = fromUrl.slice().sort().join(',');
-
-    if (currentUrlKey !== lastUrlKey) {
-      lastUrlKey = currentUrlKey;
-      selectedGroupIds = fromUrl;
-      return;
-    }
-
-    const stateKey = selectedGroupIds.slice().sort().join(',');
-    if (stateKey !== currentUrlKey) {
-      lastUrlKey = stateKey;
-      const url = new URL(page.url);
-      url.searchParams.delete('group');
-      url.searchParams.delete('group_id');
-      for (const id of selectedGroupIds) {
-        url.searchParams.append('group', id);
-      }
-      goto(url.toString(), {
-        replaceState: true,
-        noScroll: true,
-        keepFocus: true,
-      });
-    }
-  });
+  function applySearch(event: SubmitEvent) {
+    event.preventDefault();
+    const search = draftSearch.trim();
+    if (uuidPattern.test(search) || search.length <= 30) updateView(search, groupIds);
+  }
 
   const groupsQuery = createQuery(() => ({
     queryKey: ['groups', parkId],
-    queryFn: () => client.park.getGroups({ parkId }),
-    enabled: !!parkId,
+    queryFn: ({ signal }) => client.park.getGroups({ parkId }, { signal }),
   }));
-
-  $effect(() => {
-    const groups = groupsQuery.data?.groups;
-    if (groups) {
-      for (const group of groups) {
-        if (group.id) {
-          queryClient.setQueryData(['group', group.id], group);
-        }
-      }
-    }
-  });
-
-  const availableGroups = $derived.by(() => {
-    const list = groupsQuery.data?.groups ?? [];
-    return list.map((g) => ({
-      id: g.id,
-      name: g.name,
-    }));
-  });
-
-  const searchParam = $derived.by(() => {
-    const trimmed = searchQuery.trim();
-    return trimmed.length > 0 ? trimmed.slice(0, 30) : undefined;
-  });
-
+  const isId = $derived(uuidPattern.test(appliedSearch));
+  const invalidSearch = $derived(appliedSearch.length > 30 && !isId);
   const devicesQuery = createQuery(() => ({
-    queryKey: ['devices', parkId, selectedGroupIds, searchParam],
-    queryFn: async () => {
-      const currentKey = ['devices', parkId, selectedGroupIds, searchParam];
-      const hasCached = !!queryClient.getQueryData(currentKey);
-
-      const [response] = await Promise.all([
-        client.device.getDevices({
+    queryKey: ['devices', parkId, groupIds, appliedSearch],
+    queryFn: ({ signal }) =>
+      client.device.getDevices(
+        {
           parkId,
-          groupIds: selectedGroupIds,
-          name: searchParam,
-        }),
-        !hasCached ? new Promise((resolve) => setTimeout(resolve, 350)) : Promise.resolve(),
-      ]);
-      return response;
-    },
+          groupIds,
+          deviceIds: isId ? [appliedSearch] : [],
+          name: !isId && appliedSearch ? appliedSearch : undefined,
+        },
+        { signal },
+      ),
+    enabled: !invalidSearch,
     placeholderData: keepPreviousData,
-    staleTime: 1000 * 60,
-    enabled: !!parkId,
   }));
-
   const devices = $derived(devicesQuery.data?.devices ?? []);
+  const groups = $derived(groupsQuery.data?.groups ?? []);
+  const groupNames = $derived(new Map(groups.map((group) => [group.id, group.name])));
+  const pageIndex = $derived(
+    Math.min(requestedIndex, Math.max(0, Math.ceil(devices.length / devicePageSize) - 1)),
+  );
+  const listSearch = $derived(page.url.search);
+  const columns = deviceColumns(
+    () => listSearch,
+    () => groupNames,
+  );
 </script>
 
-{#snippet filterToolbar()}
-  <DeviceFilters
-    bind:selectedGroupIds
-    bind:selectedBuildIds
-    bind:searchQuery
-    groups={availableGroups}
-    builds={[]}
-  />
-{/snippet}
+<svelte:head><title>Устройства | Sparkly</title></svelte:head>
 
-<div class="flex flex-col gap-4">
-  <div class="flex items-center justify-end">
-    <Button
-      variant="outline"
-      size="sm"
-      class="gap-2"
-      disabled={devicesQuery.isFetching}
-      onclick={() => devicesQuery.refetch()}
+<div class="flex min-w-0 flex-col gap-5">
+  <PageHeader
+    title="Устройства"
+    description="Найдите устройство в парке и откройте его логи, запуски и сбои."
+  >
+    {#snippet actions()}
+      <Button
+        variant="outline"
+        class="rounded-md"
+        disabled={devicesQuery.isFetching || invalidSearch}
+        onclick={() => devicesQuery.refetch()}
+      >
+        <RefreshCw class="size-4" aria-hidden="true" /> Обновить
+      </Button>
+    {/snippet}
+  </PageHeader>
+
+  <div class="flex flex-wrap items-start gap-2">
+    <form
+      class="flex w-full max-w-md flex-wrap items-center gap-2 sm:w-auto"
+      onsubmit={applySearch}
     >
-      <RefreshCw class="size-4 {devicesQuery.isFetching ? 'animate-spin' : ''}" />
-      <span>Обновить</span>
-    </Button>
+      <div class="relative min-w-40 flex-1 sm:w-68">
+        <Search
+          class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+          aria-hidden="true"
+        />
+        <Input
+          class="rounded-md pl-9"
+          type="search"
+          placeholder="Название или полный ID"
+          aria-label="Поиск устройства"
+          bind:value={draftSearch}
+        />
+      </div>
+      <Button
+        variant="outline"
+        class="rounded-md"
+        type="submit"
+        disabled={draftSearch.trim().length > 30 && !uuidPattern.test(draftSearch.trim())}
+        >Найти</Button
+      >
+      {#if draftSearch.trim().length > 30 && !uuidPattern.test(draftSearch.trim())}
+        <p class="w-full text-xs text-destructive" aria-live="polite">
+          Введите полный UUID или до 30 символов названия.
+        </p>
+      {/if}
+    </form>
+
+    <DropdownMenu.Root>
+      <DropdownMenu.Trigger class={buttonVariants({ variant: 'outline', class: 'rounded-md' })}>
+        <Folder class="size-4" aria-hidden="true" /> Группы{groupIds.length
+          ? ` · ${groupIds.length}`
+          : ''}
+      </DropdownMenu.Trigger>
+      <DropdownMenu.Content align="start" class="max-h-72 overflow-auto">
+        {#if groupsQuery.isError}
+          <DropdownMenu.Item onSelect={() => groupsQuery.refetch()}
+            >Повторить загрузку групп</DropdownMenu.Item
+          >
+        {:else if groupsQuery.isPending}
+          <DropdownMenu.Label>Загрузка групп…</DropdownMenu.Label>
+        {:else if !groups.length}
+          <DropdownMenu.Label>В парке нет групп</DropdownMenu.Label>
+        {/if}
+        {#each groups as group (group.id)}
+          <DropdownMenu.CheckboxItem
+            checked={groupIds.includes(group.id)}
+            onCheckedChange={(checked) =>
+              updateView(
+                appliedSearch,
+                checked ? [...groupIds, group.id] : groupIds.filter((id) => id !== group.id),
+              )}>{group.name}</DropdownMenu.CheckboxItem
+          >
+        {/each}
+      </DropdownMenu.Content>
+    </DropdownMenu.Root>
+    {#if appliedSearch || groupIds.length}
+      <Button variant="ghost" class="rounded-md" onclick={() => updateView('', [])}>Сбросить</Button
+      >
+    {/if}
   </div>
 
-  {#if devicesQuery.isPending && !devicesQuery.data}
-    <div class="flex flex-col gap-3">
-      <Skeleton class="h-10 w-64 rounded-md" />
-      <div class="rounded-xl border p-4 flex flex-col gap-3">
-        {#each Array(5) as _, i (i)}
-          <Skeleton class="h-10 w-full" />
-        {/each}
-      </div>
+  {#if invalidSearch}
+    <div class="rounded-lg border">
+      <FeedbackState
+        title="Поиск не выполнен"
+        description="Измените запрос: для поиска по ID нужен полный UUID."
+      />
     </div>
   {:else if devicesQuery.isError && !devicesQuery.data}
-    <div
-      class="rounded-xl border p-8 flex flex-col items-center justify-center gap-3 text-destructive"
-    >
-      <CircleAlert class="size-8" />
-      <p class="font-medium">Ошибка загрузки данных</p>
-      <p class="text-xs text-muted-foreground">
-        {devicesQuery.error?.message}
-      </p>
-      <Button variant="outline" size="sm" onclick={() => devicesQuery.refetch()}>Повторить</Button>
+    <div class="rounded-lg border">
+      <FeedbackState
+        title="Не удалось загрузить устройства"
+        description="Повторите запрос. Выбранные фильтры сохранятся."
+        error
+      >
+        <Button variant="outline" class="rounded-md" onclick={() => devicesQuery.refetch()}
+          >Повторить</Button
+        >
+      </FeedbackState>
+    </div>
+  {:else if devicesQuery.isPending}
+    <div class="divide-y rounded-lg border" aria-busy="true" aria-label="Загрузка устройств">
+      <div class="h-10 bg-muted"></div>
+      {#each [0, 1, 2, 3, 4] as row (row)}
+        <div class="flex items-center gap-6 px-3 py-4">
+          <Skeleton class="h-4 w-2/5 rounded-sm" /><Skeleton class="h-4 w-1/6 rounded-sm" />
+        </div>
+      {/each}
     </div>
   {:else}
-    <div class="relative">
+    {#if devicesQuery.isError}
+      <p class="text-sm text-warning" role="alert">
+        Не удалось обновить список. Показаны последние загруженные данные.
+      </p>
+    {/if}
+    <div aria-busy={devicesQuery.isPlaceholderData}>
       {#if devicesQuery.isPlaceholderData}
-        <div
-          class="absolute inset-0 z-10 flex items-center justify-center rounded-lg bg-background/40 backdrop-blur-[1px] transition-all duration-200"
-        >
-          <div
-            class="flex items-center gap-2 rounded-full border bg-background/95 px-3 py-1.5 text-xs font-medium text-foreground shadow-sm"
-          >
-            <RefreshCw class="size-3.5 animate-spin text-primary" />
-            <span>Загрузка устройств...</span>
-          </div>
-        </div>
+        <p class="mb-2 text-sm text-muted-foreground" role="status">Применяем фильтры…</p>
       {/if}
-      <div
-        class="transition-opacity duration-200 {devicesQuery.isPlaceholderData
-          ? 'opacity-60 pointer-events-none'
-          : 'opacity-100'}"
-      >
+      <div inert={devicesQuery.isPlaceholderData} class:opacity-60={devicesQuery.isPlaceholderData}>
         <DataTable
           data={devices}
           {columns}
-          searchColumn=""
-          searchPlaceholder="Поиск по названию..."
-          emptyMessage="Устройства не найдены."
-          bind:searchValue={searchQuery}
-          toolbar={filterToolbar}
-        />
+          showSearch={false}
+          pageControl={{
+            pageIndex,
+            pageSize: devicePageSize,
+            onChange: (index) => updateView(appliedSearch, groupIds, index, false),
+          }}
+        >
+          {#snippet empty()}
+            {#if appliedSearch || groupIds.length}
+              <FeedbackState
+                title="Ничего не найдено"
+                description="Проверьте название, ID устройства или выбранные группы."
+              >
+                <Button variant="outline" class="rounded-md" onclick={() => updateView('', [])}
+                  >Сбросить фильтры</Button
+                >
+              </FeedbackState>
+            {:else}
+              <FeedbackState
+                title="Устройств пока нет"
+                description="Устройства появятся здесь после регистрации в этом парке."
+              />
+            {/if}
+          {/snippet}
+        </DataTable>
       </div>
     </div>
   {/if}

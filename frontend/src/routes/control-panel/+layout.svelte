@@ -8,6 +8,7 @@
   import AppSidebar from '$lib/components/entities/sidebar/app-sidebar.svelte';
   import ThemeControl from '$lib/components/entities/sidebar/ThemeControl.svelte';
   import { consoleSection } from '$lib/components/entities/sidebar/console-navigation.js';
+  import { deviceListHref } from '$lib/components/entities/device/device-view.js';
 
   let { children, data }: LayoutProps = $props();
 
@@ -49,7 +50,9 @@
         <ChevronRight class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
         {#if inDetail}
           <a
-            href="{sectionHref}{page.params.issue_id ? page.url.search : ''}"
+            href={page.params.device_id
+              ? deviceListHref(parkId, page.url.searchParams)
+              : `${sectionHref}${page.url.search}`}
             class="shrink-0 rounded-sm font-medium text-signal hover:underline">{section.label}</a
           >
           <ChevronRight class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
