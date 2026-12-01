@@ -5,4 +5,6 @@
   const parkId = $derived(page.params.park_id ?? '');
 </script>
 
-<DeviceList {parkId} />
+{#key parkId}
+  <DeviceList {parkId} />
+{/key}

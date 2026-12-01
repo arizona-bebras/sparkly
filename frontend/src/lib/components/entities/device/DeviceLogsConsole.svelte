@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Check, ChevronDown, Copy, Search } from '@lucide/svelte';
   import { Button } from '$lib/components/ui/button/index.js';
+  import { Content as CodeBlockContent } from '$lib/components/ui/code-block/index.js';
   import { Input } from '$lib/components/ui/input/index.js';
   import FeedbackState from '$lib/components/ui/feedback-state.svelte';
   import { cn } from '$lib/utils.js';
@@ -177,11 +178,15 @@
                     : 'Не удалось скопировать. Выделите текст вручную.'
                   : ''}
               </p>
-              {#if log.message}<pre
-                  class={cn(
-                    'overflow-auto rounded-md border bg-background p-3 font-mono text-xs leading-relaxed',
-                    wrap && 'break-all whitespace-pre-wrap',
-                  )}>{log.message}</pre>{/if}
+              {#if log.message}
+                <CodeBlockContent
+                  code={log.message}
+                  {wrap}
+                  role="region"
+                  aria-label="Текст сообщения"
+                  class="rounded-md border bg-background p-3 text-xs leading-relaxed focus-visible:ring-2 focus-visible:ring-ring data-wrap:wrap-anywhere"
+                />
+              {/if}
               {#if log.buildId || attributes.length}
                 <dl class="grid grid-cols-[minmax(5rem,auto)_1fr] gap-x-3 gap-y-1 text-xs">
                   {#if log.buildId}<dt class="text-muted-foreground">Сборка</dt>
