@@ -12,7 +12,6 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgconn"
 	"gorm.io/gorm"
-	"gorm.io/gorm/clause"
 )
 
 type GroupsRepo struct {
@@ -74,8 +73,15 @@ func (r *GroupsRepo) CreateGroup(ctx context.Context, userID uuid.UUID, data dom
 }
 
 func (r *GroupsRepo) GetGroup(ctx context.Context, groupID, userID uuid.UUID) (domain.Group, error) {
+	devicesCountSubQuery := r.db.Table("group_devices").
+		Select("COUNT(1)").
+		Where("group_devices.group_id = groups.id")
+
 	var group models.Group
-	if err := r.db.WithContext(ctx).Scopes(scope.UserGroupScope(userID)).First(&group, "id = ?", groupID).Error; err != nil {
+	err := r.db.WithContext(ctx).Scopes(scope.UserGroupScope(userID)).
+		Select("groups.*, (?) AS devices_count", devicesCountSubQuery).
+		First(&group, "id = ?", groupID).Error
+	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return domain.Group{}, domain.ErrGroupNotFound
 		}
@@ -86,8 +92,15 @@ func (r *GroupsRepo) GetGroup(ctx context.Context, groupID, userID uuid.UUID) (d
 }
 
 func (r *GroupsRepo) GetAllGroups(ctx context.Context, parkID, userID uuid.UUID) ([]domain.Group, error) {
+	devicesCountSubQuery := r.db.Table("group_devices").
+		Select("COUNT(1)").
+		Where("group_devices.group_id = groups.id")
+
 	var groups []models.Group
-	if err := r.db.WithContext(ctx).Scopes(scope.UserGroupScope(userID)).Find(&groups, "park_id = ?", parkID).Error; err != nil {
+	err := r.db.WithContext(ctx).Scopes(scope.UserGroupScope(userID)).
+		Select("groups.*, (?) AS devices_count", devicesCountSubQuery).
+		Find(&groups, "park_id = ?", parkID).Error
+	if err != nil {
 		return nil, fmt.Errorf("failed to get groups from db: %w", err)
 	}
 
@@ -99,9 +112,7 @@ func (r *GroupsRepo) GetAllGroups(ctx context.Context, parkID, userID uuid.UUID)
 }
 
 func (r *GroupsRepo) UpdateGroup(ctx context.Context, newData domain.UpdateGroupParams, groupID, userID uuid.UUID) (domain.Group, error) {
-	newGroup := models.Group{
-		ID: groupID,
-	}
+	var newGroup models.Group
 
 	updates := make(map[string]any)
 	if newData.Name != "" {
@@ -115,14 +126,27 @@ func (r *GroupsRepo) UpdateGroup(ctx context.Context, newData domain.UpdateGroup
 		return r.GetGroup(ctx, groupID, userID)
 	}
 
-	upd := r.db.WithContext(ctx).Scopes(scope.UserGroupScope(userID)).Model(&newGroup).
-		Clauses(clause.Returning{}).
-		Updates(updates)
+	err := r.db.Transaction(func(tx *gorm.DB) error {
+		upd := r.db.WithContext(ctx).Scopes(scope.UserGroupScope(userID)).Model(&models.Group{}).
+			Where("id = ?", groupID).
+			Updates(updates)
 
-	if upd.Error != nil {
-		return domain.Group{}, fmt.Errorf("update group db error: %w", upd.Error)
-	} else if upd.RowsAffected == 0 {
-		return domain.Group{}, domain.ErrGroupNotFound
+		if upd.Error != nil {
+			return fmt.Errorf("update group db error: %w", upd.Error)
+		} else if upd.RowsAffected == 0 {
+			return domain.ErrGroupNotFound
+		}
+
+		devicesCountSubQuery := r.db.Table("group_devices").
+			Select("COUNT(1)").
+			Where("group_devices.group_id = groups.id")
+
+		return r.db.WithContext(ctx).
+			Select("groups.*, (?) AS devices_count", devicesCountSubQuery).
+			First(&newGroup, "id = ?", groupID).Error
+	})
+	if err != nil {
+		return domain.Group{}, err
 	}
 
 	return newGroup.ToDomain(), nil
