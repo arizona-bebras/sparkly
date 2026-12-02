@@ -106,6 +106,16 @@ services:
       PORT: "8082"
     extra_hosts: *hosts
 
+  mcp:
+    build: ./mcp
+    profiles: [mcp]
+    environment:
+      MCP_POSTGRES_DSN: ${MCP_POSTGRES_DSN:-}
+      MCP_CLICKHOUSE_DSN: ${MCP_CLICKHOUSE_DSN:-}
+      MCP_CURSOR_KEY: ${MCP_CURSOR_KEY:-}
+      MCP_ALLOWED_HOSTS: ${MCP_ALLOWED_HOSTS:-127.0.0.1:10000}
+      MCP_JWKS_URL: ${MCP_JWKS_URL:-http://envoy:10000/.well-known/jwks.json}
+
   step-ca:
     build: ./step-ca
     ports:

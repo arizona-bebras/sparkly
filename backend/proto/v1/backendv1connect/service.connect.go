@@ -72,6 +72,8 @@ const (
 	// ParkServiceRemoveDeviceFromGroupProcedure is the procedure name of the ParkService's
 	// RemoveDeviceFromGroup RPC.
 	ParkServiceRemoveDeviceFromGroupProcedure = "/sparkly.backend.v1.ParkService/RemoveDeviceFromGroup"
+	// ParkServiceIssueMcpTokenProcedure is the procedure name of the ParkService's IssueMcpToken RPC.
+	ParkServiceIssueMcpTokenProcedure = "/sparkly.backend.v1.ParkService/IssueMcpToken"
 	// DeviceServiceGetDeviceProcedure is the procedure name of the DeviceService's GetDevice RPC.
 	DeviceServiceGetDeviceProcedure = "/sparkly.backend.v1.DeviceService/GetDevice"
 	// DeviceServiceGetDevicesProcedure is the procedure name of the DeviceService's GetDevices RPC.
@@ -434,6 +436,13 @@ var (
 			Procedure:  ParkServiceRemoveDeviceFromGroupProcedure,
 		}
 	})
+	parkServiceIssueMcpTokenSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_backend_proto_service_proto.Services().ByName("ParkService").Methods().ByName("IssueMcpToken"),
+			Procedure:  ParkServiceIssueMcpTokenProcedure,
+		}
+	})
 )
 
 // ParkServiceClient is a client for the sparkly.backend.v1.ParkService service.
@@ -450,6 +459,7 @@ type ParkServiceClient interface {
 	DeleteGroup(context.Context, *v1.DeleteGroupRequest) (*v1.DeleteGroupResponse, error)
 	AddDeviceToGroup(context.Context, *v1.AddDeviceToGroupRequest) (*v1.AddDeviceToGroupResponse, error)
 	RemoveDeviceFromGroup(context.Context, *v1.RemoveDeviceFromGroupRequest) (*v1.RemoveDeviceFromGroupResponse, error)
+	IssueMcpToken(context.Context, *v1.IssueMcpTokenRequest) (*v1.IssueMcpTokenResponse, error)
 }
 
 // NewParkServiceClient constructs a client for the sparkly.backend.v1.ParkService service. Multiple
@@ -472,6 +482,7 @@ type ParkServiceHandler interface {
 	DeleteGroup(context.Context, *v1.DeleteGroupRequest) (*v1.DeleteGroupResponse, error)
 	AddDeviceToGroup(context.Context, *v1.AddDeviceToGroupRequest) (*v1.AddDeviceToGroupResponse, error)
 	RemoveDeviceFromGroup(context.Context, *v1.RemoveDeviceFromGroupRequest) (*v1.RemoveDeviceFromGroupResponse, error)
+	IssueMcpToken(context.Context, *v1.IssueMcpTokenRequest) (*v1.IssueMcpTokenResponse, error)
 }
 
 // RegisterParkServiceHandler registers svc as the sparkly.backend.v1.ParkService implementation on
@@ -491,6 +502,7 @@ func RegisterParkServiceHandler(server *connect.Server, svc ParkServiceHandler) 
 		connect.Method{Spec: parkServiceDeleteGroupSpec(), Handler: adapter.deleteGroup},
 		connect.Method{Spec: parkServiceAddDeviceToGroupSpec(), Handler: adapter.addDeviceToGroup},
 		connect.Method{Spec: parkServiceRemoveDeviceFromGroupSpec(), Handler: adapter.removeDeviceFromGroup},
+		connect.Method{Spec: parkServiceIssueMcpTokenSpec(), Handler: adapter.issueMcpToken},
 	)
 }
 
@@ -543,6 +555,10 @@ func (UnimplementedParkServiceHandler) AddDeviceToGroup(context.Context, *v1.Add
 
 func (UnimplementedParkServiceHandler) RemoveDeviceFromGroup(context.Context, *v1.RemoveDeviceFromGroupRequest) (*v1.RemoveDeviceFromGroupResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "sparkly.backend.v1.ParkService.RemoveDeviceFromGroup is not implemented")
+}
+
+func (UnimplementedParkServiceHandler) IssueMcpToken(context.Context, *v1.IssueMcpTokenRequest) (*v1.IssueMcpTokenResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "sparkly.backend.v1.ParkService.IssueMcpToken is not implemented")
 }
 
 type parkServiceClient struct {
@@ -640,6 +656,14 @@ func (c *parkServiceClient) AddDeviceToGroup(ctx context.Context, req *v1.AddDev
 func (c *parkServiceClient) RemoveDeviceFromGroup(ctx context.Context, req *v1.RemoveDeviceFromGroupRequest) (*v1.RemoveDeviceFromGroupResponse, error) {
 	var res v1.RemoveDeviceFromGroupResponse
 	if err := c.client.CallUnary(ctx, parkServiceRemoveDeviceFromGroupSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *parkServiceClient) IssueMcpToken(ctx context.Context, req *v1.IssueMcpTokenRequest) (*v1.IssueMcpTokenResponse, error) {
+	var res v1.IssueMcpTokenResponse
+	if err := c.client.CallUnary(ctx, parkServiceIssueMcpTokenSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -785,6 +809,18 @@ func (h parkServiceHandler) removeDeviceFromGroup(ctx context.Context, _ connect
 		return err
 	}
 	res, err := h.svc.RemoveDeviceFromGroup(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h parkServiceHandler) issueMcpToken(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.IssueMcpTokenRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.IssueMcpToken(ctx, &req)
 	if err != nil {
 		return err
 	}

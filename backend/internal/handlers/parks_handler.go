@@ -11,18 +11,21 @@ import (
 	"sparkly/backend/proto/v1/backendv1connect"
 
 	"connectrpc.com/connect/v2"
+	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
 type ParkHandler struct {
 	backendv1connect.UnimplementedParkServiceHandler
 	service      *services.ParkService
 	groupService *services.GroupsService
+	mcpTokens    *services.MCPTokenService
 }
 
-func NewParkHandler(s *services.ParkService, gs *services.GroupsService) *ParkHandler {
+func NewParkHandler(s *services.ParkService, gs *services.GroupsService, mcpTokens *services.MCPTokenService) *ParkHandler {
 	return &ParkHandler{
 		service:      s,
 		groupService: gs,
+		mcpTokens:    mcpTokens,
 	}
 }
 
@@ -69,6 +72,28 @@ func (h *ParkHandler) GetPark(ctx context.Context, r *pb.GetParkRequest) (*pb.Ge
 			Description: park.Desc,
 			Token:       &park.Token,
 		},
+	}, nil
+}
+
+func (h *ParkHandler) IssueMcpToken(ctx context.Context, r *pb.IssueMcpTokenRequest) (*pb.IssueMcpTokenResponse, error) {
+	token, expiresAt, err := h.mcpTokens.Issue(ctx, r.GetParkId())
+	switch {
+	case errors.Is(err, domain.ErrUnknownUser):
+		return nil, connect.NewError(connect.CodeUnauthenticated, "unauthenticated user")
+	case errors.Is(err, domain.ErrInvalidID):
+		return nil, connect.NewError(connect.CodeInvalidArgument, "invalid park ID")
+	case errors.Is(err, domain.ErrParkNotFound):
+		return nil, connect.NewError(connect.CodeNotFound, "park not found")
+	case err != nil:
+		log.Printf("ParkService/IssueMcpToken: %v", err)
+		return nil, connect.NewError(connect.CodeInternal, "internal error")
+	}
+	if info, ok := connect.CallInfoForServerContext(ctx); ok {
+		info.ResponseHeader().Set("Cache-Control", "no-store")
+	}
+	return &pb.IssueMcpTokenResponse{
+		AccessToken: token,
+		ExpiresAt:   timestamppb.New(expiresAt),
 	}, nil
 }
 

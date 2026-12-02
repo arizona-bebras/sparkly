@@ -1,4 +1,4 @@
-{{- $ports := dict "envoy" 10000 "frontend" 3000 "backend" 8080 "analytics" 8081 "ml" 8082 }}
+{{- $ports := dict "envoy" 10000 "frontend" 3000 "backend" 8080 "analytics" 8081 "ml" 8082 "mcp" 8083 }}
 {{- range $name, $component := .Values.components }}
 {{- if $component.enabled }}
 ---
