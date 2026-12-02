@@ -12,7 +12,7 @@ import (
 	"github.com/google/uuid"
 )
 
-const mcpTokenLifetime = 5 * time.Minute
+const mcpTokenLifetime = 30 * time.Minute
 
 type ParkMembership interface {
 	RequireParkMembership(ctx context.Context, userID, parkID uuid.UUID) error

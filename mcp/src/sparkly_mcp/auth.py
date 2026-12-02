@@ -10,6 +10,7 @@ import jwt
 ISSUER = "sparkly-backend"
 AUDIENCE = "sparkly-mcp"
 _MAX_TOKEN_BYTES = 4096
+_MAX_TOKEN_LIFETIME_SECONDS = 30 * 60
 _MAX_JWKS_BYTES = 64 * 1024
 _CACHE_SECONDS = 300
 _RETRY_SECONDS = 5
@@ -84,7 +85,7 @@ class JWTVerifier:
             if (
                 type(issued) is not int
                 or type(expires) is not int
-                or not 0 < expires - issued <= 300
+                or not 0 < expires - issued <= _MAX_TOKEN_LIFETIME_SECONDS
             ):
                 return None
             user_id, park_id = UUID(claims["sub"]), UUID(claims["park_id"])

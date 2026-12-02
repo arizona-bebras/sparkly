@@ -47,7 +47,7 @@ class JWTSigner:
             "park_id": str(park_id),
             "type": "mcp",
             "iat": now,
-            "exp": now + 300,
+            "exp": now + 30 * 60,
         } | overrides
         return jwt.encode(claims, self._private, "RS256", headers={"kid": self.kid})
 

@@ -13,7 +13,7 @@ Device enrollment uses step-ca to sign a device-generated CSR. See [device certi
 
 ## MCP access
 
-`ParkService/IssueMcpToken` issues a five-minute token for one park after
+`ParkService/IssueMcpToken` issues a 30-minute token for one park after
 checking the signed-in user's park membership. Call it through Envoy using the
 standard user session. MCP verifies the token with the same public keys
 published at `/.well-known/jwks.json`; no MCP-specific signing key is needed.

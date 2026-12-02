@@ -68,7 +68,7 @@ func TestIssueMCPTokenForSessionPark(t *testing.T) {
 		t.Fatalf("invalid issuance time: %v, %v", issued, err)
 	}
 	expires, err := claims.GetExpirationTime()
-	if err != nil || expires == nil || !expires.Time.Equal(expiresAt) || expiresAt.Sub(issued.Time) != 5*time.Minute {
+	if err != nil || expires == nil || !expires.Time.Equal(expiresAt) || expiresAt.Sub(issued.Time) != 30*time.Minute {
 		t.Fatalf("invalid expiration: %v at %v, %v", expires, expiresAt, err)
 	}
 }

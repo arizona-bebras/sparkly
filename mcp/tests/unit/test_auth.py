@@ -23,7 +23,7 @@ async def test_only_valid_park_tokens_are_accepted(jwt_signer):
         verifier = JWTVerifier(client, _URL)
         assert await verifier.verify(jwt_signer.sign()) == ParkIdentity(SUBJECT, PARK)
         assert await verifier.verify(
-            jwt_signer.sign(park_id=OTHER_PARK)
+            jwt_signer.sign(park_id=OTHER_PARK, iat=now, exp=now + 5 * 60)
         ) == ParkIdentity(SUBJECT, OTHER_PARK)
         for token in (
             wrong_key.sign(),
@@ -33,9 +33,9 @@ async def test_only_valid_park_tokens_are_accepted(jwt_signer):
             jwt_signer.sign(type="refresh"),
             jwt_signer.sign(park_id=UUID(int=0)),
             jwt_signer.sign(sub="invalid"),
-            jwt_signer.sign(iat=now - 300, exp=now - 1),
+            jwt_signer.sign(iat=now - 1801, exp=now - 1),
             jwt_signer.sign(iat=now + 60, exp=now + 120),
-            jwt_signer.sign(iat=now, exp=now + 3600),
+            jwt_signer.sign(iat=now, exp=now + 1801),
             jwt_signer.sign(exp=str(now + 60)),
             "opaque-legacy-token",
         ):
