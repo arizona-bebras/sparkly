@@ -24,10 +24,10 @@ transactional. Only one service instance should run migrations at a time.
 Migration 00004 creates the read-only MCP views for logs, metrics, boots and
 crashes. The ClickHouse account that creates the views must retain access to
 their source views. If MCP is enabled, a ClickHouse administrator runs
-[`sql/mcp_access.sql`](sql/mcp_access.sql) in the Analytics database after the
+[`sql/mcp_access_role.sql`](sql/mcp_access_role.sql) in the Analytics database after the
 migration and assigns `sparkly_mcp_read` to the separate MCP login. Analytics
 does not create ClickHouse roles, settings profiles or user accounts at startup.
-Run `clickhouse-client --database sparkly --multiquery < analytics/sql/mcp_access.sql`
+Run `clickhouse-client --database sparkly --multiquery < analytics/sql/mcp_access_role.sql`
 from the repository root, replacing `sparkly` if `CLICKHOUSE_DB` differs.
 
 `POST /ingest` accepts binary protobuf device parcels (up to 1 MiB), validates
