@@ -145,10 +145,37 @@ func TestClickHouseSymbolicatedEventsMigration(t *testing.T) {
 		}
 	}
 	assertEventSchemaCount(0)
+	if _, err := migrations.UpTo(ctx, 3); err != nil {
+		t.Fatal(err)
+	}
+	assertEventSchemaCount(8)
+	if err := conn.Exec(ctx, `INSERT INTO logs (event_index, message, defmt_raw_hex)
+		VALUES (1, 'ready', NULL), (2, NULL, 'abcd')`); err != nil {
+		t.Fatal(err)
+	}
+
 	if err := db.Migrate(ctx, migrationDB); err != nil {
 		t.Fatal(err)
 	}
 	assertEventSchemaCount(8)
+	var plain, undecoded uint64
+	if err := conn.QueryRow(ctx, `SELECT countIf(message = 'ready' AND decode_status = 'plain'),
+		countIf(isNull(message) AND decode_status = 'defmt_unavailable') FROM mcp_logs`).
+		Scan(&plain, &undecoded); err != nil || plain != 1 || undecoded != 1 {
+		t.Fatalf("mcp_logs: plain = %d, undecoded = %d, error = %v", plain, undecoded, err)
+	}
+
+	if _, err := migrations.DownTo(ctx, 3); err != nil {
+		t.Fatal(err)
+	}
+	var views uint64
+	if err := conn.QueryRow(ctx, `SELECT count() FROM system.tables WHERE database = currentDatabase()
+		AND name IN ('mcp_logs', 'mcp_metrics', 'mcp_boots', 'mcp_crashes')`).
+		Scan(&views); err != nil || views != 0 {
+		t.Fatalf("MCP views after rollback: got %d, want 0, error %v", views, err)
+	}
+	assertEventSchemaCount(8)
+
 	if _, err := migrations.DownTo(ctx, 2); err != nil {
 		t.Fatal(err)
 	}
