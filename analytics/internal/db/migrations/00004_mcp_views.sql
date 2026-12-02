@@ -29,7 +29,35 @@ SELECT c.park_id AS park_id, c.device_id AS device_id, c.batch_id AS batch_id,
        arraySlice(c.frames, 1, 24) AS frames, length(c.frames) > 24 AS frames_truncated
 FROM crashes_deduplicated AS c;
 
+CREATE ROLE IF NOT EXISTS sparkly_mcp_read;
+GRANT SELECT ON mcp_logs TO sparkly_mcp_read;
+GRANT SELECT ON mcp_metrics TO sparkly_mcp_read;
+GRANT SELECT ON mcp_boots TO sparkly_mcp_read;
+GRANT SELECT ON mcp_crashes TO sparkly_mcp_read;
+
+CREATE SETTINGS PROFILE IF NOT EXISTS sparkly_mcp_logs SETTINGS
+    readonly = 1 CONST,
+    max_execution_time = 2 CONST,
+    timeout_before_checking_execution_speed = 0 CONST,
+    max_rows_to_read = 1000000 CONST,
+    max_bytes_to_read = 67108864 CONST,
+    max_memory_usage = 134217728 CONST,
+    max_result_rows = 51 CONST,
+    max_result_bytes = 1048576 CONST,
+    max_threads = 2 CONST,
+    max_concurrent_queries_for_user = 4 CONST,
+    read_overflow_mode = 'throw' CONST,
+    result_overflow_mode = 'throw' CONST,
+    timeout_overflow_mode = 'throw' CONST
+TO sparkly_mcp_read;
+
 -- +goose Down
+-- The role and profile are server-wide; roll back this database's access only.
+REVOKE SELECT ON mcp_crashes FROM sparkly_mcp_read;
+REVOKE SELECT ON mcp_boots FROM sparkly_mcp_read;
+REVOKE SELECT ON mcp_metrics FROM sparkly_mcp_read;
+REVOKE SELECT ON mcp_logs FROM sparkly_mcp_read;
+
 DROP VIEW IF EXISTS mcp_crashes;
 DROP VIEW IF EXISTS mcp_boots;
 DROP VIEW IF EXISTS mcp_metrics;

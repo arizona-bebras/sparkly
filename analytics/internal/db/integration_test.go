@@ -154,10 +154,23 @@ func TestClickHouseSymbolicatedEventsMigration(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	assertMCPGrants := func(want uint64) {
+		t.Helper()
+		const query = `SELECT uniqExact(table) FROM system.grants
+			WHERE role_name = 'sparkly_mcp_read' AND database = currentDatabase()
+				AND access_type = 'SELECT' AND is_partial_revoke = 0
+				AND table IN ('mcp_logs', 'mcp_metrics', 'mcp_boots', 'mcp_crashes')`
+		var got uint64
+		if err := conn.QueryRow(ctx, query).Scan(&got); err != nil || got != want {
+			t.Fatalf("MCP view grants: got %d, want %d, error %v", got, want, err)
+		}
+	}
+
 	if err := db.Migrate(ctx, migrationDB); err != nil {
 		t.Fatal(err)
 	}
 	assertEventSchemaCount(8)
+	assertMCPGrants(4)
 	var plain, undecoded uint64
 	if err := conn.QueryRow(ctx, `SELECT countIf(message = 'ready' AND decode_status = 'plain'),
 		countIf(isNull(message) AND decode_status = 'defmt_unavailable') FROM mcp_logs`).
@@ -168,6 +181,7 @@ func TestClickHouseSymbolicatedEventsMigration(t *testing.T) {
 	if _, err := migrations.DownTo(ctx, 3); err != nil {
 		t.Fatal(err)
 	}
+	assertMCPGrants(0)
 	var views uint64
 	if err := conn.QueryRow(ctx, `SELECT count() FROM system.tables WHERE database = currentDatabase()
 		AND name IN ('mcp_logs', 'mcp_metrics', 'mcp_boots', 'mcp_crashes')`).

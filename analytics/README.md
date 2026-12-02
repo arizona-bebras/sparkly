@@ -21,14 +21,15 @@ in `goose_db_version`. Add numbered SQL files under `internal/db/migrations`
 with Goose Up/Down annotations and `NO TRANSACTION`; ClickHouse DDL is not
 transactional. Only one service instance should run migrations at a time.
 
-Migration 00004 creates the read-only MCP views for logs, metrics, boots and
-crashes. The ClickHouse account that creates the views must retain access to
-their source views. If MCP is enabled, a ClickHouse administrator runs
-[`sql/mcp_access_role.sql`](sql/mcp_access_role.sql) in the Analytics database after the
-migration and assigns `sparkly_mcp_read` to the separate MCP login. Analytics
-does not create ClickHouse roles, settings profiles or user accounts at startup.
-Run `clickhouse-client --database sparkly --multiquery < analytics/sql/mcp_access_role.sql`
-from the repository root, replacing `sparkly` if `CLICKHOUSE_DB` differs.
+Migration 00004 creates the MCP telemetry views, the `sparkly_mcp_read` role and
+its read-only settings profile. The Analytics migration account needs `CREATE ROLE`,
+`CREATE SETTINGS PROFILE`, and `SELECT WITH GRANT OPTION` on the four `mcp_*` views.
+The view definer must retain `SELECT` on the underlying deduplicated views.
+If MCP is enabled, an administrator assigns `sparkly_mcp_read` to a separate MCP
+login. The role and profile are server-wide; use separate ClickHouse instances
+for Sparkly deployments that must not share access. Rollback revokes access to
+this database and removes its MCP views; it leaves the role, profile and login
+assignments intact.
 
 `POST /ingest` accepts binary protobuf device parcels (up to 1 MiB), validates
 identity and protobuf encoding, and converts them to protobuf JSON. Analytics
@@ -114,8 +115,9 @@ Published Compose ports are for local development and do not enforce this
 network boundary. See [gateway authentication](../envoy/README.md).
 
 Run `go test ./...` and `go vet ./...` to check the service. Set
-`CLICKHOUSE_TEST=1` to also run the database integration test against the configured
-ClickHouse instance; it uses and removes an isolated temporary database.
+`CLICKHOUSE_TEST=1` to also run the database integration test on a dedicated test
+ClickHouse server. Tests create temporary databases and apply startup migrations,
+including the server-wide MCP role and profile.
 
 Set `RABBITMQ_TEST_URL` to run the broker integration test. It uses uniquely named
 queues and an exchange, verifies concurrent ingest copies and unroutable-message
