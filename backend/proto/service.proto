@@ -198,6 +198,15 @@ message DeleteParkResponse {
   bool success = 1;
 }
 
+message IssueMcpTokenRequest {
+  string park_id = 1 [(buf.validate.field).string.uuid = true];
+}
+
+message IssueMcpTokenResponse {
+  string access_token = 1;
+  google.protobuf.Timestamp expires_at = 2;
+}
+
 // Device Groups Messages
 message CreateGroupRequest {
   string park_id = 1 [(buf.validate.field).string.uuid = true];
@@ -479,6 +488,7 @@ service ParkService {
   rpc DeleteGroup(DeleteGroupRequest) returns (DeleteGroupResponse);
   rpc AddDeviceToGroup(AddDeviceToGroupRequest) returns (AddDeviceToGroupResponse);
   rpc RemoveDeviceFromGroup(RemoveDeviceFromGroupRequest) returns (RemoveDeviceFromGroupResponse);
+  rpc IssueMcpToken(IssueMcpTokenRequest) returns (IssueMcpTokenResponse);
 }
 
 service DeviceService {

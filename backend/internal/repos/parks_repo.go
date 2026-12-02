@@ -68,6 +68,15 @@ func (r *ParkRepo) CreatePark(ctx context.Context, userID uuid.UUID, data domain
 	return park.ToDomain(), nil
 }
 
+func (r *ParkRepo) RequireParkMembership(ctx context.Context, userID, parkID uuid.UUID) error {
+	var park models.Park
+	err := r.db.WithContext(ctx).Select("id").Scopes(scope.UserParkScope(userID)).Take(&park, "id = ?", parkID).Error
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return domain.ErrParkNotFound
+	}
+	return err
+}
+
 func (r *ParkRepo) GetParkByID(ctx context.Context, userID, parkID uuid.UUID) (domain.Park, error) {
 	var park models.Park
 	if err := r.db.Scopes(scope.UserParkScope(userID)).First(&park, "id = ?", parkID).Error; err != nil {

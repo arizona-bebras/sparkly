@@ -41,6 +41,11 @@ components:
     replicas: 1
     image: {repository: ml, tag: "", pullPolicy: IfNotPresent}
     resources: {requests: {cpu: 100m, memory: 128Mi}, limits: {memory: 512Mi}}
+  mcp:
+    enabled: false
+    replicas: 1
+    image: {repository: mcp, tag: "", pullPolicy: IfNotPresent}
+    resources: {requests: {cpu: 100m, memory: 128Mi}, limits: {memory: 512Mi}}
   # Supply a worker image and an existing PVC containing firmware.elf before enabling.
   symbolicator:
     enabled: false
@@ -97,6 +102,9 @@ s3:
 backend:
   jwksSecret: sparkly-backend
   jwksMasterKeyKey: JWKS_MASTER_KEY
+mcp:
+  secretName: sparkly-mcp
+  jwksURL: "" # Defaults to the backend JWKS route through the in-cluster Envoy.
 analytics:
   rawPersistenceWorkers: 4
 stepCA:

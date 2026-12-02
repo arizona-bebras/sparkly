@@ -9,6 +9,7 @@ const components = {
   analytics: { runtime: 'go', artifact: 'analytics/bin/analytics' },
   agent: { runtime: 'rust', artifact: 'agent/target/ci-artifacts' },
   ml: { runtime: 'python', artifact: '' },
+  mcp: { runtime: 'python', artifact: '' },
   proto: { runtime: 'node', artifact: '' },
   envoy: { runtime: 'node', artifact: '' },
   symbolicator: { runtime: 'rust', artifact: 'symbolicator/target/debug/sparkly-symbolicator' },

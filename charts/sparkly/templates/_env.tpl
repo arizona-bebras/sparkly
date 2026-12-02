@@ -9,6 +9,18 @@
 - {name: ORIGIN, value: {{ printf "https://%s" $v.routing.appHost | quote }}}
 {{- else if eq $name "ml" }}
 - {name: PORT, value: "8082"}
+{{- else if eq $name "mcp" }}
+- name: MCP_POSTGRES_DSN
+  valueFrom:
+    secretKeyRef: {name: {{ $v.mcp.secretName | quote }}, key: postgres-dsn}
+- name: MCP_CLICKHOUSE_DSN
+  valueFrom:
+    secretKeyRef: {name: {{ $v.mcp.secretName | quote }}, key: clickhouse-dsn}
+- name: MCP_CURSOR_KEY
+  valueFrom:
+    secretKeyRef: {name: {{ $v.mcp.secretName | quote }}, key: cursor-key}
+- {name: MCP_ALLOWED_HOSTS, value: {{ $v.routing.appHost | quote }}}
+- {name: MCP_JWKS_URL, value: {{ default "http://envoy:10000/.well-known/jwks.json" $v.mcp.jwksURL | quote }}}
 {{- else }}
 - name: RABBITMQ_URL
   valueFrom:

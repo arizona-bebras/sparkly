@@ -1,5 +1,5 @@
 {{- if .Values.networkPolicy.enabled }}
-{{- $ports := dict "frontend" 3000 "backend" 8080 "analytics" 8081 "ml" 8082 }}
+{{- $ports := dict "frontend" 3000 "backend" 8080 "analytics" 8081 "ml" 8082 "mcp" 8083 }}
 {{- range $name, $component := .Values.components }}
 {{- if $component.enabled }}
 ---
@@ -39,6 +39,14 @@ spec:
         {{- else }}
         - {protocol: TCP, port: {{ index $ports $name }}}
         {{- end }}
+    {{- if and (eq $name "envoy") $.Values.components.mcp.enabled (not $.Values.mcp.jwksURL) }}
+    - from:
+        - podSelector:
+            matchLabels:
+              {{- include "sparkly.selector" (dict "root" $ "component" "mcp") | nindent 14 }}
+      ports:
+        - {protocol: TCP, port: 10000}
+    {{- end }}
   {{- end }}
 {{- end }}
 {{- end }}

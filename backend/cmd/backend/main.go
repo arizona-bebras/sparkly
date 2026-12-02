@@ -114,7 +114,8 @@ func main() {
 	parkService := services.NewParkService(parkRepo)
 	groupsRepo := repos.NewGroupsRepo(db)
 	groupsService := services.NewGroupsService(groupsRepo)
-	parkHandler := handlers.NewParkHandler(parkService, groupsService)
+	mcpTokenService := services.NewMCPTokenService(parkRepo, jwksService)
+	parkHandler := handlers.NewParkHandler(parkService, groupsService, mcpTokenService)
 	backendv1connect.RegisterParkServiceHandler(server, parkHandler)
 
 	issuesRepo := repos.NewIssuesRepo(db)

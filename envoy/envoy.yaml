@@ -59,7 +59,17 @@ static_resources:
                             { path: /sparkly.backend.v1.UserService/GetToken }
                           route: { cluster: backend }
                           typed_per_filter_config: *public
-                        - match: { prefix: /sparkly.backend. }
+                        - match: { path: /mcp }
+                          route: { cluster: mcp }
+                          typed_per_filter_config: *public
+                          request_headers_to_remove: [cookie]
+                        - match:
+                            path: /.well-known/jwks.json
+                            headers: [{ name: ":method", string_match: { safe_regex: { regex: "GET|HEAD" } } }]
+                          route: { cluster: backend }
+                          typed_per_filter_config: *public
+                          request_headers_to_remove: [authorization, cookie]
+                        - match: { prefix: /sparkly.backend.v1. }
                           route: { cluster: backend }
                           typed_per_filter_config:
                             envoy.filters.http.jwt_authn:
@@ -353,3 +363,14 @@ static_resources:
               - endpoint:
                   address:
                     socket_address: { address: ml, port_value: 8082 }
+    - name: mcp
+      type: STRICT_DNS
+      dns_lookup_family: V4_ONLY
+      connect_timeout: 2s
+      load_assignment:
+        cluster_name: mcp
+        endpoints:
+          - lb_endpoints:
+              - endpoint:
+                  address:
+                    socket_address: { address: mcp, port_value: 8083 }
