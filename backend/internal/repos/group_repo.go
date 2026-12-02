@@ -127,7 +127,7 @@ func (r *GroupsRepo) UpdateGroup(ctx context.Context, newData domain.UpdateGroup
 	}
 
 	err := r.db.Transaction(func(tx *gorm.DB) error {
-		upd := r.db.WithContext(ctx).Scopes(scope.UserGroupScope(userID)).Model(&models.Group{}).
+		upd := tx.WithContext(ctx).Scopes(scope.UserGroupScope(userID)).Model(&models.Group{}).
 			Where("id = ?", groupID).
 			Updates(updates)
 
@@ -137,11 +137,11 @@ func (r *GroupsRepo) UpdateGroup(ctx context.Context, newData domain.UpdateGroup
 			return domain.ErrGroupNotFound
 		}
 
-		devicesCountSubQuery := r.db.Table("group_devices").
+		devicesCountSubQuery := tx.Table("group_devices").
 			Select("COUNT(1)").
 			Where("group_devices.group_id = groups.id")
 
-		return r.db.WithContext(ctx).
+		return tx.WithContext(ctx).
 			Select("groups.*, (?) AS devices_count", devicesCountSubQuery).
 			First(&newGroup, "id = ?", groupID).Error
 	})
