@@ -30,11 +30,25 @@
   }: Props = $props();
 
   let timelineWidth = $state(0);
-  const chartPadding = { top: 28, bottom: 28, left: 16, right: 16 };
+  const chartPadding = { top: 28, bottom: 32, left: 16, right: 16 };
   const timePadding: [number, number] = [84, 84];
   const labelRowRadius = 8;
   const labelPadding = 4;
   const labelOffset = 26;
+  const bottomClearance = 24;
+  const minChartHeight = 220;
+
+  const axisTimeFormatter = new Intl.DateTimeFormat('ru-RU', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  });
+
+  function formatAxisTime(value: Date | number | string): string {
+    const date = value instanceof Date ? value : new Date(value);
+    if (Number.isNaN(date.getTime())) return '';
+    return axisTimeFormatter.format(date);
+  }
 
   const chartConfig = {
     logs: { label: 'Логи', color: 'var(--muted-foreground)' },
@@ -48,7 +62,6 @@
     level: LogLevel;
     label: string;
     color: string;
-    prefix?: string;
   }
 
   function timelineLogColor(token: string) {
@@ -68,19 +81,16 @@
       level: LogLevel.WARN,
       label: 'WARN',
       color: timelineLogColor('--color-amber-400'),
-      prefix: '[WARN]',
     },
     {
       level: LogLevel.ERROR,
       label: 'ERROR',
       color: timelineLogColor('--color-red-400'),
-      prefix: '[ERR]',
     },
     {
       level: LogLevel.FATAL,
       label: 'FATAL',
       color: timelineLogColor('--color-rose-500'),
-      prefix: '[FATAL]',
     },
   ];
 
@@ -156,13 +166,12 @@
         .map((l) => {
           const cleanMsg = l.message.replace(/\n/g, ' ');
           const style = logStyles.find((entry) => entry.level === l.level) ?? traceLogStyle;
-          const prefix = style.prefix ?? `[${LogLevel[l.level] ?? 'LOG'}]`;
           return {
             id: l.id,
             date: timestampDate(l.timestamp!),
             category: 'logs' as const,
             label: cleanMsg,
-            shortLabel: `${prefix} ${truncate(cleanMsg, 23 - prefix.length)}`,
+            shortLabel: '',
             color: style.color,
             rawLog: l,
           };
@@ -216,7 +225,10 @@
   }
 
   const chartHeight = $derived.by(() => {
-    if (!timelineWidth || !data.length) return 400;
+    if (!timelineWidth || !data.length) return minChartHeight;
+
+    const deviceEvents = data.filter((item) => item.category !== 'logs');
+    if (deviceEvents.length === 0) return minChartHeight;
 
     const timeWidth = Math.max(
       1,
@@ -224,23 +236,17 @@
     );
     const start = data[0].date.getTime();
     const duration = data[data.length - 1].date.getTime() - start;
-    const maxLabelWidth = data.reduce(
+    const maxLabelWidth = deviceEvents.reduce(
       (width, item) => Math.max(width, 2 * labelHalfWidth(item)),
       0,
     );
     const overlapTime = (duration * (maxLabelWidth + labelPadding)) / timeWidth;
-    const rows = Math.max(
-      maxLabelRows(
-        filteredData.filter((item) => item.category === 'logs'),
-        overlapTime,
-      ),
-      maxLabelRows(
-        data.filter((item) => item.category !== 'logs'),
-        overlapTime,
-      ),
+    const rows = maxLabelRows(deviceEvents, overlapTime);
+    const aboveHeight = labelOffset + 2 * labelRowRadius * rows;
+    return Math.max(
+      minChartHeight,
+      chartPadding.top + chartPadding.bottom + aboveHeight + bottomClearance,
     );
-    const sideHeight = labelOffset + 2 * labelRowRadius * rows;
-    return Math.max(400, chartPadding.top + chartPadding.bottom + 2 * sideHeight);
   });
 
   const categories = ['logs', 'boots', 'crashes'] as const satisfies readonly SeriesKey[];
@@ -351,9 +357,16 @@
         }}
         motion={{ type: 'spring' }}
         clip
-        axis={false}
+        axis="x"
         rule={false}
         grid={false}
+        props={{
+          xAxis: {
+            format: formatAxisTime,
+            rule: false,
+            tickMarks: false,
+          },
+        }}
       >
         {#snippet legend({ context })}
           <div
@@ -481,93 +494,10 @@
           {@const visibleSeries = context.series.visibleSeries}
           {@const visibleKeys = new Set(visibleSeries.map((s) => s.key))}
           {@const visibleItems = filteredData.filter((d) => visibleKeys.has(d.category))}
-          {@const baselineY = context.height / 2}
+          {@const baselineY = Math.max(0, context.height - bottomClearance)}
           {@const deviceEvents = visibleItems.filter((d) => d.category !== 'logs')}
           {@const logItems = visibleItems.filter((d) => d.category === 'logs')}
           {@const isHovered = activeItemId != null}
-
-          {#snippet labeledEvents(items: TimelineItem[], direction: -1 | 1)}
-            <Dodge
-              data={items}
-              axis="y"
-              anchor={direction < 0 ? 'bottom' : 'top'}
-              baseline={baselineY}
-              padding={labelPadding}
-              rx={labelHalfWidth}
-              ry={labelRowRadius}
-            >
-              {#snippet children({ items: dodged })}
-                {#each dodged as { data: item, x, y } (item.id)}
-                  {@const isSeriesHighlighted = context.series.isHighlighted(item.category, true)}
-                  {@const isFocused = hoveredLogLevel === null && activeItemId === item.id}
-                  {@const highlighted =
-                    hoveredLogLevel !== null
-                      ? item.rawLog?.level === hoveredLogLevel
-                      : isHovered
-                        ? isFocused
-                        : isSeriesHighlighted}
-                  {@const opacity = highlighted
-                    ? 1
-                    : hoveredLogLevel !== null || isHovered
-                      ? 0.15
-                      : 0.2}
-                  {@const labelY = y + direction * labelOffset}
-
-                  <Line
-                    x1={x}
-                    x2={x}
-                    y1={baselineY + direction * 4}
-                    y2={labelY - direction * 8}
-                    strokeWidth={isFocused ? 1.5 : 1}
-                    opacity={isFocused ? 1 : 0.35 * opacity}
-                    class={cn(
-                      '!stroke-muted-foreground/80 transition-all duration-150',
-                      isFocused && '!stroke-foreground/90',
-                    )}
-                  />
-                  {@render marker(
-                    item,
-                    x,
-                    baselineY,
-                    opacity,
-                    isFocused,
-                    (e) => {
-                      activeItemId = item.id;
-                      context.tooltip.show(e, item);
-                    },
-                    () => {
-                      activeItemId = null;
-                      context.tooltip.hide();
-                    },
-                  )}
-                  <text
-                    role="img"
-                    aria-label={item.rawLog
-                      ? `${LogLevel[item.rawLog.level] ?? 'LOG'}: ${item.label}`
-                      : item.label}
-                    {x}
-                    y={labelY}
-                    text-anchor="middle"
-                    dominant-baseline="central"
-                    fill={item.rawLog ? item.color : 'var(--foreground)'}
-                    {opacity}
-                    class={cn(
-                      'text-[11px] font-medium cursor-pointer transition-all duration-150',
-                      isFocused && 'font-semibold',
-                    )}
-                    onpointermove={(e) => {
-                      activeItemId = item.id;
-                      context.tooltip.show(e, item);
-                    }}
-                    onpointerleave={() => {
-                      activeItemId = null;
-                      context.tooltip.hide();
-                    }}>{item.shortLabel}</text
-                  >
-                {/each}
-              {/snippet}
-            </Dodge>
-          {/snippet}
 
           {#each dayBoundaries as day (day.getTime())}
             {@const x = context.xScale(day)}
@@ -587,8 +517,108 @@
 
           <Line x1={0} x2={context.width} y1={baselineY} y2={baselineY} class="!stroke-border" />
 
-          {@render labeledEvents(deviceEvents, -1)}
-          {@render labeledEvents(logItems, 1)}
+          <Dodge
+            data={deviceEvents}
+            axis="y"
+            anchor="bottom"
+            baseline={baselineY}
+            padding={labelPadding}
+            rx={labelHalfWidth}
+            ry={labelRowRadius}
+          >
+            {#snippet children({ items: dodged })}
+              {#each dodged as { data: item, x, y } (item.id)}
+                {@const isSeriesHighlighted = context.series.isHighlighted(item.category, true)}
+                {@const isFocused = hoveredLogLevel === null && activeItemId === item.id}
+                {@const highlighted =
+                  hoveredLogLevel !== null ? false : isHovered ? isFocused : isSeriesHighlighted}
+                {@const opacity = highlighted
+                  ? 1
+                  : hoveredLogLevel !== null || isHovered
+                    ? 0.15
+                    : 0.2}
+                {@const labelY = y - labelOffset}
+
+                <Line
+                  x1={x}
+                  x2={x}
+                  y1={baselineY - 4}
+                  y2={labelY + 8}
+                  strokeWidth={isFocused ? 1.5 : 1}
+                  opacity={isFocused ? 1 : 0.35 * opacity}
+                  class={cn(
+                    '!stroke-muted-foreground/80 transition-all duration-150',
+                    isFocused && '!stroke-foreground/90',
+                  )}
+                />
+                {@render marker(
+                  item,
+                  x,
+                  baselineY,
+                  opacity,
+                  isFocused,
+                  (e) => {
+                    activeItemId = item.id;
+                    context.tooltip.show(e, item);
+                  },
+                  () => {
+                    activeItemId = null;
+                    context.tooltip.hide();
+                  },
+                )}
+                <text
+                  role="img"
+                  aria-label={item.label}
+                  {x}
+                  y={labelY}
+                  text-anchor="middle"
+                  dominant-baseline="central"
+                  fill="var(--foreground)"
+                  {opacity}
+                  class={cn(
+                    'text-[11px] font-medium cursor-pointer transition-all duration-150',
+                    isFocused && 'font-semibold',
+                  )}
+                  onpointermove={(e) => {
+                    activeItemId = item.id;
+                    context.tooltip.show(e, item);
+                  }}
+                  onpointerleave={() => {
+                    activeItemId = null;
+                    context.tooltip.hide();
+                  }}>{item.shortLabel}</text
+                >
+              {/each}
+            {/snippet}
+          </Dodge>
+
+          {#each logItems as item (item.id)}
+            {@const isSeriesHighlighted = context.series.isHighlighted(item.category, true)}
+            {@const isFocused = hoveredLogLevel === null && activeItemId === item.id}
+            {@const highlighted =
+              hoveredLogLevel !== null
+                ? item.rawLog?.level === hoveredLogLevel
+                : isHovered
+                  ? isFocused
+                  : isSeriesHighlighted}
+            {@const opacity = highlighted ? 1 : hoveredLogLevel !== null || isHovered ? 0.15 : 0.2}
+            {@render marker(
+              item,
+              context.xGet(item),
+              baselineY,
+              opacity,
+              isFocused,
+              (e) => {
+                activeItemId = item.id;
+                context.tooltip.show(e, item);
+              },
+              () => {
+                activeItemId = null;
+                context.tooltip.hide();
+              },
+            )}
+          {/each}
+
           {#if visibleKeys.has('logs') && previewItems.length > 0}
             <g aria-hidden="true" pointer-events="none">
               {#each previewItems as item (item.id)}
