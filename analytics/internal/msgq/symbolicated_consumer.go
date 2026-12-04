@@ -119,5 +119,6 @@ func (c *SymbolicatedResultsConsumer) handleDelivery(ctx context.Context, msg am
 			log.Printf("symbolication batch %s event %d: %q", batch.ID, *diagnostic.EventIndex, diagnostic.Message)
 		}
 	}
+
 	return msg.Ack(false)
 }
