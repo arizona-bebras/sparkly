@@ -17,10 +17,13 @@ func TestDeviceDetailsDomainToPB(t *testing.T) {
 	deviceID := uuid.MustParse("11111111-1111-1111-1111-111111111111")
 	parkID := uuid.MustParse("22222222-2222-2222-2222-222222222222")
 	buildID := "not-uuid-build-id"
-	groupID := uuid.MustParse("44444444-4444-4444-4444-444444444444")
 	bootID := "not-uuid-boot-id"
 	fileName := "src/main.c"
 	reason := "hard_fault"
+	issueID := uuid.MustParse("44444444-4444-4444-4444-444444444444")
+	incidentID := uuid.MustParse("55555555-5555-5555-5555-555555555555")
+	batchID := uuid.MustParse("66666666-6666-6666-6666-666666666666")
+	template := "0xdeadbeef01"
 
 	details := domain.DeviceDetails{
 		DeviceID: deviceID,
@@ -73,29 +76,24 @@ func TestDeviceDetailsDomainToPB(t *testing.T) {
 		}},
 		Timestamp: now,
 		Incidents: []domain.Incident{{
-			ID:       "incident-1",
-			IssueID:  "issue-1",
-			ParkID:   parkID,
-			DeviceID: deviceID,
-			BuildID:  buildID,
-			GroupIDs: []uuid.UUID{groupID},
-			CauseLog: &domain.Log{
-				ParkID:    parkID,
-				DeviceID:  deviceID,
-				LogLevel:  domain.ERROR,
-				Message:   "panic",
-				Timestamp: now,
-			},
-			CauseMetrics: []domain.Metric{{MetricID: "battery", AvgValue: 5, MinValue: 4, MaxValue: 6}},
-			Timestamp:    now,
-			StackFrames:  []domain.StackFrame{{File: &fileName, Line: 7, PC: 99}},
-			Breadcrumbs: []domain.Log{{
-				ParkID:    parkID,
-				DeviceID:  deviceID,
-				LogLevel:  domain.INFO,
-				Message:   "before panic",
-				Timestamp: now,
-			}},
+			ID:             incidentID.String(),
+			ParkID:         parkID,
+			IssueID:        issueID,
+			Fingerprint:    "fingerprint",
+			Source:         domain.IncidentSourceLog,
+			DeviceID:       deviceID,
+			BuildID:        &buildID,
+			BootID:         &bootID,
+			ReciviedAt:     now,
+			MonotonicUS:    5000,
+			Severity:       domain.IncidentSeverityHigh,
+			Signature:      "panic",
+			Confidence:     1,
+			LogRefs:        []domain.LogRef{{BatchID: batchID, EventIndex: 1}},
+			Template:       &template,
+			Truncated:      false,
+			SymbolsMissing: false,
+			Attributes:     map[string]string{"source": "log"},
 		}},
 		MLInsights: &domain.MLInsights{},
 	}
@@ -153,29 +151,13 @@ func TestDeviceDetailsDomainToPB(t *testing.T) {
 		}},
 		Timestamp: timestamppb.New(now),
 		Incidents: []*pb.Incident{{
-			Id:       "incident-1",
-			IssueId:  "issue-1",
-			ParkId:   parkID.String(),
-			DeviceId: deviceID.String(),
-			BuildId:  buildID,
-			GroupIds: []string{groupID.String()},
-			CauseLog: &pb.Log{
-				DeviceId:  deviceID.String(),
-				ParkId:    parkID.String(),
-				Level:     pb.LogLevel_LOG_LEVEL_ERROR,
-				Message:   "panic",
-				Timestamp: timestamppb.New(now),
-			},
-			CauseMetrics: []*pb.Metric{{MetricId: "battery", AvgValue: 5, MinValue: 4, MaxValue: 6}},
-			Timestamp:    timestamppb.New(now),
-			Stack:        []*pb.StackFrame{{File: fileName, Line: 7, Pc: 99}},
-			Breadcrumbs: []*pb.Log{{
-				DeviceId:  deviceID.String(),
-				ParkId:    parkID.String(),
-				Level:     pb.LogLevel_LOG_LEVEL_INFO,
-				Message:   "before panic",
-				Timestamp: timestamppb.New(now),
-			}},
+			Id:         incidentID.String(),
+			IssueId:    issueID.String(),
+			ParkId:     parkID.String(),
+			DeviceId:   deviceID.String(),
+			BuildId:    buildID,
+			Signature:  "panic",
+			ReceivedAt: timestamppb.New(now),
 		}},
 		MlInsights: &pb.AnalyzeDeviceResponse_MLInsights{},
 	}

@@ -73,7 +73,11 @@ func run() error {
 	}
 	defer rawConsumer.Close()
 
-	resultsConsumer, err := msgq.NewSymbolicatedResultsConsumer(broker, repos.NewSymbolicatedEventsRepo(conn))
+	symbolicatedBatchesService := services.NewSymbolicatedBatchesService(
+		repos.NewSymbolicatedEventsRepo(conn),
+		repos.NewIncidentsRepo(conn),
+	)
+	resultsConsumer, err := msgq.NewSymbolicatedResultsConsumer(broker, symbolicatedBatchesService)
 	if err != nil {
 		return fmt.Errorf("failed to init symbolication results consumer: %w", err)
 	}
