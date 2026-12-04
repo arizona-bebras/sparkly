@@ -11,23 +11,23 @@ import (
 	"sparkly/analytics/internal/domain"
 )
 
-type SymbolicatedBatchStore interface {
-	StoreSymbolicatedBatch(context.Context, domain.SymbolicatedBatch) error
+type SymbolicatedBatchProcessor interface {
+	ProcessSymbolicatedBatch(context.Context, domain.SymbolicatedBatch) error
 }
 
 type SymbolicatedResultsConsumer struct {
-	ch     *amqp.Channel
-	queue  string
-	store  SymbolicatedBatchStore
-	cancel context.CancelFunc
-	done   chan struct{}
+	ch        *amqp.Channel
+	queue     string
+	processor SymbolicatedBatchProcessor
+	cancel    context.CancelFunc
+	done      chan struct{}
 }
 
-func NewSymbolicatedResultsConsumer(broker *MessageBroker, store SymbolicatedBatchStore) (*SymbolicatedResultsConsumer, error) {
-	return newSymbolicatedResultsConsumer(broker, store, SymbolicationResultsQueue)
+func NewSymbolicatedResultsConsumer(broker *MessageBroker, processor SymbolicatedBatchProcessor) (*SymbolicatedResultsConsumer, error) {
+	return newSymbolicatedResultsConsumer(broker, processor, SymbolicationResultsQueue)
 }
 
-func newSymbolicatedResultsConsumer(broker *MessageBroker, store SymbolicatedBatchStore, queue string) (*SymbolicatedResultsConsumer, error) {
+func newSymbolicatedResultsConsumer(broker *MessageBroker, processor SymbolicatedBatchProcessor, queue string) (*SymbolicatedResultsConsumer, error) {
 	ch, err := broker.conn.Channel()
 	if err != nil {
 		return nil, fmt.Errorf("open symbolication results channel: %w", err)
@@ -36,7 +36,7 @@ func newSymbolicatedResultsConsumer(broker *MessageBroker, store SymbolicatedBat
 		ch.Close()
 		return nil, fmt.Errorf("set symbolication results prefetch: %w", err)
 	}
-	return &SymbolicatedResultsConsumer{ch: ch, queue: queue, store: store, done: make(chan struct{})}, nil
+	return &SymbolicatedResultsConsumer{ch: ch, queue: queue, processor: processor, done: make(chan struct{})}, nil
 }
 
 func (c *SymbolicatedResultsConsumer) Listen(ctx context.Context) (<-chan error, error) {
@@ -99,7 +99,7 @@ func (c *SymbolicatedResultsConsumer) handleDelivery(ctx context.Context, msg am
 			return fmt.Errorf("symbolication results channel closed")
 		}
 		writeCtx, cancel := context.WithTimeout(ctx, 30*time.Second)
-		err = c.store.StoreSymbolicatedBatch(writeCtx, batch)
+		err = c.processor.ProcessSymbolicatedBatch(writeCtx, batch)
 		cancel()
 		if err == nil {
 			break

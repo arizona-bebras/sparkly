@@ -14,11 +14,12 @@ import (
 	"sparkly/analytics/internal/db"
 	"sparkly/analytics/internal/domain"
 	"sparkly/analytics/internal/repos"
+	"sparkly/analytics/internal/services"
 )
 
-type symbolicatedStoreFunc func(context.Context, domain.SymbolicatedBatch) error
+type symbolicatedProcessorFunc func(context.Context, domain.SymbolicatedBatch) error
 
-func (f symbolicatedStoreFunc) StoreSymbolicatedBatch(ctx context.Context, batch domain.SymbolicatedBatch) error {
+func (f symbolicatedProcessorFunc) ProcessSymbolicatedBatch(ctx context.Context, batch domain.SymbolicatedBatch) error {
 	return f(ctx, batch)
 }
 
@@ -64,9 +65,9 @@ func TestSymbolicationResultsRabbitMQClickHouse(t *testing.T) {
 
 	firstError := make(chan error, 1)
 	successes := make(chan struct{}, 2)
-	repo := repos.NewSymbolicatedEventsRepo(conn)
-	store := symbolicatedStoreFunc(func(ctx context.Context, batch domain.SymbolicatedBatch) error {
-		err := repo.StoreSymbolicatedBatch(ctx, batch)
+	processor := services.NewSymbolicatedBatchesService(repos.NewSymbolicatedEventsRepo(conn), repos.NewIncidentsRepo(conn))
+	store := symbolicatedProcessorFunc(func(ctx context.Context, batch domain.SymbolicatedBatch) error {
+		err := processor.ProcessSymbolicatedBatch(ctx, batch)
 		if err != nil {
 			select {
 			case firstError <- err:

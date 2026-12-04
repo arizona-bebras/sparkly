@@ -50,18 +50,18 @@ func (s IncidentSeverity) ToString() string {
 	return "undefined"
 }
 
-type crashRef struct {
+type CrashRef struct {
 	BatchID    uuid.UUID
 	EventIndex uint64
 }
 
-type logRef struct {
+type LogRef struct {
 	BatchID    uuid.UUID
 	EventIndex uint64
 }
 
 // New incident entity
-type incident struct {
+type Incident struct {
 	ID             string
 	ParkID         uuid.UUID
 	IssueID        uuid.UUID
@@ -75,8 +75,8 @@ type incident struct {
 	Severity       IncidentSeverity
 	Signature      string
 	Confidence     float32
-	CrashRef       crashRef
-	LogRefs        []logRef
+	CrashRef       CrashRef
+	LogRefs        []LogRef
 	Template       *string
 	Truncated      bool
 	SymbolsMissing bool

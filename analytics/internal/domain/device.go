@@ -16,19 +16,19 @@ type LogsCount struct {
 	Total int64
 }
 
-type Incident struct {
-	ID           string
-	IssueID      string
-	ParkID       uuid.UUID
-	DeviceID     uuid.UUID
-	BuildID      string
-	GroupIDs     []uuid.UUID
-	CauseLog     *Log
-	CauseMetrics []Metric
-	Timestamp    time.Time
-	StackFrames  []StackFrame
-	Breadcrumbs  []Log
-}
+// type Incident struct {
+// 	ID           string
+// 	IssueID      string
+// 	ParkID       uuid.UUID
+// 	DeviceID     uuid.UUID
+// 	BuildID      string
+// 	GroupIDs     []uuid.UUID
+// 	CauseLog     *Log
+// 	CauseMetrics []Metric
+// 	Timestamp    time.Time
+// 	StackFrames  []StackFrame
+// 	Breadcrumbs  []Log
+// }
 
 type Crash struct {
 	ParkID      uuid.UUID
