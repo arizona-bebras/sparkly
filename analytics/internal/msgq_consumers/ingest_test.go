@@ -1,4 +1,4 @@
-package msgq
+package msgq_consumers
 
 import (
 	"bytes"

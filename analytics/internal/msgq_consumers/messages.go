@@ -1,4 +1,4 @@
-package msgq
+package msgq_consumers
 
 type GroupMembershipMsg struct {
 	ID       string   `json:"id"`

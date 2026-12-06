@@ -1,4 +1,5 @@
 .env
+.gocache
 node_modules/
 .nx/
 .pnpm-store/

@@ -19,9 +19,11 @@ import (
 	"sparkly/analytics/internal/config"
 	"sparkly/analytics/internal/db"
 	"sparkly/analytics/internal/handlers"
-	"sparkly/analytics/internal/msgq"
+	"sparkly/analytics/internal/msgq_consumers"
+	"sparkly/analytics/internal/msgq_producers"
 	"sparkly/analytics/internal/parcel"
 	"sparkly/analytics/internal/repos"
+	"sparkly/analytics/internal/rmqconn"
 	"sparkly/analytics/internal/services"
 	"sparkly/analytics/proto/v1/analyticsv1connect"
 )
@@ -54,30 +56,36 @@ func run() error {
 	}
 	cancel()
 
-	broker, err := msgq.NewMessageBroker(cfg.RabbitMQURL)
+	broker, err := rmqconn.NewMessageBroker(cfg.RabbitMQURL)
 	if err != nil {
 		return fmt.Errorf("failed to init rabbitmq broker: %w", err)
 	}
 	defer broker.Close()
 
-	ingestPublisher, err := msgq.NewIngestPublisher(broker)
+	ingestPublisher, err := msgq_consumers.NewIngestPublisher(broker)
 	if err != nil {
 		return fmt.Errorf("failed to init ingest publisher: %w", err)
 	}
 
 	ingestService := services.NewIngestService(parcel.Codec{}, ingestPublisher)
 	rawPersistence := services.NewRawBatchPersistence(repos.NewRawBatchesRepo(conn))
-	rawConsumer, err := msgq.NewRawBatchesWorkers(broker, rawPersistence, cfg.RawPersistenceWorkers)
+	rawConsumer, err := msgq_consumers.NewRawBatchesWorkers(broker, rawPersistence, cfg.RawPersistenceWorkers)
 	if err != nil {
 		return fmt.Errorf("failed to init raw persistence consumer: %w", err)
 	}
 	defer rawConsumer.Close()
 
+	incidentsNotificationsProducer, err := msgq_producers.NewIncidensProducer(broker, "incidents")
+	if err != nil {
+		return fmt.Errorf("failed to init incidents producer: %w", err)
+	}
+
 	symbolicatedBatchesService := services.NewSymbolicatedBatchesService(
 		repos.NewSymbolicatedEventsRepo(conn),
 		repos.NewIncidentsRepo(conn),
+		incidentsNotificationsProducer,
 	)
-	resultsConsumer, err := msgq.NewSymbolicatedResultsConsumer(broker, symbolicatedBatchesService)
+	resultsConsumer, err := msgq_consumers.NewSymbolicatedResultsConsumer(broker, symbolicatedBatchesService)
 	if err != nil {
 		return fmt.Errorf("failed to init symbolication results consumer: %w", err)
 	}
@@ -85,7 +93,7 @@ func run() error {
 
 	groupMembershipRepo := repos.NewGroupMembershipRepo(conn)
 	groupMembershipService := services.NewGroupMembershipService(groupMembershipRepo)
-	deviceGroupsConsumer, err := msgq.NewDeviceGroupsQueueConsumer(broker, groupMembershipService)
+	deviceGroupsConsumer, err := msgq_consumers.NewDeviceGroupsQueueConsumer(broker, groupMembershipService)
 	if err != nil {
 		return fmt.Errorf("failed to init group_membership consumer: %w", err)
 	}

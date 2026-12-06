@@ -1,15 +1,17 @@
-package msgq
+package msgq_consumers
 
 import (
 	"os"
 	"testing"
+
+	"sparkly/analytics/internal/rmqconn"
 
 	"github.com/google/uuid"
 	amqp "github.com/rabbitmq/amqp091-go"
 )
 
 type parcelBrokerFixture struct {
-	broker                 *MessageBroker
+	broker                 *rmqconn.MessageBroker
 	publisher              *IngestPublisher
 	channel                *amqp.Channel
 	raw, requests, results string
@@ -22,19 +24,19 @@ func newParcelBrokerFixture(t *testing.T) parcelBrokerFixture {
 	if url == "" {
 		t.Skip("set RABBITMQ_TEST_URL for broker integration tests")
 	}
-	broker, err := NewMessageBroker(url)
+	b, err := rmqconn.NewMessageBroker(url)
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { broker.Close() })
+	t.Cleanup(func() { b.Close() })
 	exchange := "analytics-test-" + uuid.NewString()
-	f := parcelBrokerFixture{broker: broker, raw: exchange + "-raw", requests: exchange + "-requests", results: exchange + "-results"}
-	f.channel, err = broker.conn.Channel()
+	f := parcelBrokerFixture{broker: b, raw: exchange + "-raw", requests: exchange + "-requests", results: exchange + "-results"}
+	f.channel, err = b.Conn.Channel()
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { f.channel.Close() })
-	f.publisher, err = newIngestPublisher(broker, exchange, f.raw, f.requests, f.results)
+	f.publisher, err = newIngestPublisher(b, exchange, f.raw, f.requests, f.results)
 	if err != nil {
 		t.Fatal(err)
 	}

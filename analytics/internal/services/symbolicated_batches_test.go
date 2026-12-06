@@ -1,12 +1,15 @@
 package services
 
 import (
+	"context"
+	"errors"
 	"testing"
 	"time"
 
 	"github.com/google/uuid"
 
 	"sparkly/analytics/internal/domain"
+	"sparkly/analytics/internal/msgq_producers"
 )
 
 func TestExtractLogIncidents(t *testing.T) {
@@ -102,5 +105,88 @@ func TestExtractLogIncidents(t *testing.T) {
 	}
 	if incidents[1].Fingerprint != fatalFingerprint || incidents[1].Signature != fatalMessage {
 		t.Fatalf("second incident = %+v", incidents[1])
+	}
+}
+
+type symbolicatedBatchesStub struct{}
+
+func (symbolicatedBatchesStub) StoreSymbolicatedBatch(context.Context, domain.SymbolicatedBatch) error {
+	return nil
+}
+
+type incidentsRepoStub struct {
+	err error
+}
+
+func (r incidentsRepoStub) StoreIncidents(context.Context, []domain.Incident) error {
+	return r.err
+}
+
+type incidentQueueRecorder struct {
+	sent []msgq_producers.IncidentMsg
+}
+
+func (r *incidentQueueRecorder) Send(_ context.Context, msg msgq_producers.IncidentMsg) error {
+	r.sent = append(r.sent, msg)
+	return nil
+}
+
+func errorLogBatch(t *testing.T) domain.SymbolicatedBatch {
+	t.Helper()
+	identity, err := domain.NewDeviceIdentity(
+		uuid.MustParse("0193aee0-3b00-7000-8000-000000000102"),
+		uuid.MustParse("0193aee0-3b00-7000-8000-000000000103"),
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	index, monotonicUS := uint64(1), uint64(1000)
+	bootID, buildID := "boot-1", "build-1"
+	level, message, fingerprint := "ERROR", "sensor read failed", "0xdeadbeef01"
+	return domain.SymbolicatedBatch{
+		ID:         uuid.MustParse("0193aee0-3b00-7000-8000-000000000101"),
+		Identity:   identity,
+		ReceivedAt: time.Date(2026, time.December, 4, 20, 0, 0, 0, time.UTC),
+		Output: domain.SymbolicatedOutput{Logs: []domain.SymbolicatedLog{{
+			SymbolicatedEvent: domain.SymbolicatedEvent{
+				Index: &index, BootID: &bootID, BuildID: &buildID, MonotonicUS: &monotonicUS,
+			},
+			Level:       &level,
+			Message:     &message,
+			DefmtRawHex: &fingerprint,
+		}}},
+	}
+}
+
+func TestProcessSymbolicatedBatchNotifiesIncidents(t *testing.T) {
+	queue := &incidentQueueRecorder{}
+	service := NewSymbolicatedBatchesService(symbolicatedBatchesStub{}, incidentsRepoStub{}, queue)
+	batch := errorLogBatch(t)
+	if err := service.ProcessSymbolicatedBatch(context.Background(), batch); err != nil {
+		t.Fatal(err)
+	}
+	if len(queue.sent) != 1 {
+		t.Fatalf("sent %d notifications, want 1", len(queue.sent))
+	}
+	notification := queue.sent[0]
+	if _, err := uuid.Parse(notification.ID); err != nil {
+		t.Fatalf("incident ID = %q: %v", notification.ID, err)
+	}
+	if notification.ParkID != batch.Identity.ParkID().String() || notification.Message != "sensor read failed" ||
+		notification.Severity != "high" || !notification.ReceivedAt.Equal(batch.ReceivedAt) {
+		t.Fatalf("unexpected notification: %+v", notification)
+	}
+}
+
+func TestProcessSymbolicatedBatchSkipsNotificationWhenIncidentsFail(t *testing.T) {
+	queue := &incidentQueueRecorder{}
+	storeErr := errors.New("insert incidents")
+	service := NewSymbolicatedBatchesService(symbolicatedBatchesStub{}, incidentsRepoStub{err: storeErr}, queue)
+	err := service.ProcessSymbolicatedBatch(context.Background(), errorLogBatch(t))
+	if !errors.Is(err, storeErr) {
+		t.Fatalf("error = %v, want %v", err, storeErr)
+	}
+	if len(queue.sent) != 0 {
+		t.Fatalf("sent %d notifications for an unstored incident", len(queue.sent))
 	}
 }

@@ -1,9 +1,11 @@
-package msgq
+package msgq_consumers
 
 import (
 	"context"
 	"errors"
 	"fmt"
+
+	"sparkly/analytics/internal/rmqconn"
 )
 
 // RawBatchesWorkers bounds concurrent writes with one channel and prefetch 1 per worker.
@@ -12,11 +14,11 @@ type RawBatchesWorkers struct {
 	cancel  context.CancelFunc
 }
 
-func NewRawBatchesWorkers(broker *MessageBroker, persister RawBatchPersister, count int) (*RawBatchesWorkers, error) {
+func NewRawBatchesWorkers(broker *rmqconn.MessageBroker, persister RawBatchPersister, count int) (*RawBatchesWorkers, error) {
 	return newRawBatchesWorkers(broker, persister, count, RawPersistenceQueue)
 }
 
-func newRawBatchesWorkers(broker *MessageBroker, persister RawBatchPersister, count int, queue string) (*RawBatchesWorkers, error) {
+func newRawBatchesWorkers(broker *rmqconn.MessageBroker, persister RawBatchPersister, count int, queue string) (*RawBatchesWorkers, error) {
 	if count < 1 {
 		return nil, fmt.Errorf("raw persistence workers must be positive")
 	}
