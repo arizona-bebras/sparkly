@@ -538,11 +538,8 @@ type Incident struct {
 	DeviceId      string                 `protobuf:"bytes,4,opt,name=device_id,json=deviceId,proto3" json:"device_id,omitempty"`
 	BuildId       string                 `protobuf:"bytes,5,opt,name=build_id,json=buildId,proto3" json:"build_id,omitempty"`
 	GroupIds      []string               `protobuf:"bytes,6,rep,name=group_ids,json=groupIds,proto3" json:"group_ids,omitempty"`
-	CauseLog      *Log                   `protobuf:"bytes,7,opt,name=cause_log,json=causeLog,proto3,oneof" json:"cause_log,omitempty"`
-	CauseMetrics  []*Metric              `protobuf:"bytes,8,rep,name=cause_metrics,json=causeMetrics,proto3" json:"cause_metrics,omitempty"`
-	Timestamp     *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=timestamp,proto3" json:"timestamp,omitempty"`
-	Stack         []*StackFrame          `protobuf:"bytes,10,rep,name=stack,proto3" json:"stack,omitempty"`
-	Breadcrumbs   []*Log                 `protobuf:"bytes,12,rep,name=breadcrumbs,proto3" json:"breadcrumbs,omitempty"`
+	Signature     string                 `protobuf:"bytes,7,opt,name=signature,proto3" json:"signature,omitempty"`
+	ReceivedAt    *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=received_at,json=receivedAt,proto3" json:"received_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -619,37 +616,16 @@ func (x *Incident) GetGroupIds() []string {
 	return nil
 }
 
-func (x *Incident) GetCauseLog() *Log {
+func (x *Incident) GetSignature() string {
 	if x != nil {
-		return x.CauseLog
+		return x.Signature
 	}
-	return nil
+	return ""
 }
 
-func (x *Incident) GetCauseMetrics() []*Metric {
+func (x *Incident) GetReceivedAt() *timestamppb.Timestamp {
 	if x != nil {
-		return x.CauseMetrics
-	}
-	return nil
-}
-
-func (x *Incident) GetTimestamp() *timestamppb.Timestamp {
-	if x != nil {
-		return x.Timestamp
-	}
-	return nil
-}
-
-func (x *Incident) GetStack() []*StackFrame {
-	if x != nil {
-		return x.Stack
-	}
-	return nil
-}
-
-func (x *Incident) GetBreadcrumbs() []*Log {
-	if x != nil {
-		return x.Breadcrumbs
+		return x.ReceivedAt
 	}
 	return nil
 }
@@ -1918,22 +1894,17 @@ const file_analytics_proto_service_proto_rawDesc = "" +
 	"\x05fatal\x18\x04 \x01(\x03R\x05fatal\x12\x14\n" +
 	"\x05trace\x18\x05 \x01(\x03R\x05trace\x12\x14\n" +
 	"\x05debug\x18\x06 \x01(\x03R\x05debug\x12\x14\n" +
-	"\x05total\x18\a \x01(\x03R\x05total\"\xe0\x03\n" +
+	"\x05total\x18\a \x01(\x03R\x05total\"\xfe\x01\n" +
 	"\bIncident\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x19\n" +
 	"\bissue_id\x18\x02 \x01(\tR\aissueId\x12\x17\n" +
 	"\apark_id\x18\x03 \x01(\tR\x06parkId\x12\x1b\n" +
 	"\tdevice_id\x18\x04 \x01(\tR\bdeviceId\x12\x19\n" +
 	"\bbuild_id\x18\x05 \x01(\tR\abuildId\x12\x1b\n" +
-	"\tgroup_ids\x18\x06 \x03(\tR\bgroupIds\x12;\n" +
-	"\tcause_log\x18\a \x01(\v2\x19.sparkly.analytics.v1.LogH\x00R\bcauseLog\x88\x01\x01\x12A\n" +
-	"\rcause_metrics\x18\b \x03(\v2\x1c.sparkly.analytics.v1.MetricR\fcauseMetrics\x128\n" +
-	"\ttimestamp\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp\x126\n" +
-	"\x05stack\x18\n" +
-	" \x03(\v2 .sparkly.analytics.v1.StackFrameR\x05stack\x12;\n" +
-	"\vbreadcrumbs\x18\f \x03(\v2\x19.sparkly.analytics.v1.LogR\vbreadcrumbsB\f\n" +
-	"\n" +
-	"_cause_log\"\xb2\x02\n" +
+	"\tgroup_ids\x18\x06 \x03(\tR\bgroupIds\x12\x1c\n" +
+	"\tsignature\x18\a \x01(\tR\tsignature\x12;\n" +
+	"\vreceived_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"receivedAt\"\xb2\x02\n" +
 	"\x04Boot\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1b\n" +
 	"\tdevice_id\x18\x02 \x01(\tR\bdeviceId\x12;\n" +
@@ -2131,57 +2102,53 @@ var file_analytics_proto_service_proto_depIdxs = []int32{
 	27, // 4: sparkly.analytics.v1.Log.timestamp:type_name -> google.protobuf.Timestamp
 	4,  // 5: sparkly.analytics.v1.Log.stack:type_name -> sparkly.analytics.v1.StackFrame
 	21, // 6: sparkly.analytics.v1.Log.attributes:type_name -> sparkly.analytics.v1.Log.AttributesEntry
-	5,  // 7: sparkly.analytics.v1.Incident.cause_log:type_name -> sparkly.analytics.v1.Log
-	3,  // 8: sparkly.analytics.v1.Incident.cause_metrics:type_name -> sparkly.analytics.v1.Metric
-	27, // 9: sparkly.analytics.v1.Incident.timestamp:type_name -> google.protobuf.Timestamp
-	4,  // 10: sparkly.analytics.v1.Incident.stack:type_name -> sparkly.analytics.v1.StackFrame
-	5,  // 11: sparkly.analytics.v1.Incident.breadcrumbs:type_name -> sparkly.analytics.v1.Log
-	27, // 12: sparkly.analytics.v1.Boot.received_at:type_name -> google.protobuf.Timestamp
-	27, // 13: sparkly.analytics.v1.Crash.received_at:type_name -> google.protobuf.Timestamp
-	4,  // 14: sparkly.analytics.v1.Crash.stack:type_name -> sparkly.analytics.v1.StackFrame
-	22, // 15: sparkly.analytics.v1.Crash.registers:type_name -> sparkly.analytics.v1.Crash.RegistersEntry
-	23, // 16: sparkly.analytics.v1.GetSummaryRequest.group_ids:type_name -> sparkly.analytics.v1.GetSummaryRequest.Groups
-	2,  // 17: sparkly.analytics.v1.GetSummaryRequest.timerange:type_name -> sparkly.analytics.v1.TimeRange
-	27, // 18: sparkly.analytics.v1.GetSummaryResponse.timestamp:type_name -> google.protobuf.Timestamp
-	24, // 19: sparkly.analytics.v1.GetDevicesSummaryResponse.devices:type_name -> sparkly.analytics.v1.GetDevicesSummaryResponse.DeviceSummary
-	27, // 20: sparkly.analytics.v1.GetDevicesSummaryResponse.timestamp:type_name -> google.protobuf.Timestamp
-	2,  // 21: sparkly.analytics.v1.AnalyzeDeviceRequest.timerange:type_name -> sparkly.analytics.v1.TimeRange
-	3,  // 22: sparkly.analytics.v1.AnalyzeDeviceResponse.metrics:type_name -> sparkly.analytics.v1.Metric
-	6,  // 23: sparkly.analytics.v1.AnalyzeDeviceResponse.logs_count:type_name -> sparkly.analytics.v1.LogsCount
-	5,  // 24: sparkly.analytics.v1.AnalyzeDeviceResponse.logs:type_name -> sparkly.analytics.v1.Log
-	8,  // 25: sparkly.analytics.v1.AnalyzeDeviceResponse.boots:type_name -> sparkly.analytics.v1.Boot
-	9,  // 26: sparkly.analytics.v1.AnalyzeDeviceResponse.crashes:type_name -> sparkly.analytics.v1.Crash
-	27, // 27: sparkly.analytics.v1.AnalyzeDeviceResponse.timestamp:type_name -> google.protobuf.Timestamp
-	7,  // 28: sparkly.analytics.v1.AnalyzeDeviceResponse.incidents:type_name -> sparkly.analytics.v1.Incident
-	25, // 29: sparkly.analytics.v1.AnalyzeDeviceResponse.ml_insights:type_name -> sparkly.analytics.v1.AnalyzeDeviceResponse.MLInsights
-	2,  // 30: sparkly.analytics.v1.AnalyzeParkRequest.timerange:type_name -> sparkly.analytics.v1.TimeRange
-	6,  // 31: sparkly.analytics.v1.AnalyzeParkResponse.logs_count:type_name -> sparkly.analytics.v1.LogsCount
-	5,  // 32: sparkly.analytics.v1.AnalyzeParkResponse.logs:type_name -> sparkly.analytics.v1.Log
-	27, // 33: sparkly.analytics.v1.AnalyzeParkResponse.timestamp:type_name -> google.protobuf.Timestamp
-	27, // 34: sparkly.analytics.v1.AnalyzeParkResponse.first_incident_at:type_name -> google.protobuf.Timestamp
-	27, // 35: sparkly.analytics.v1.AnalyzeParkResponse.last_incident_at:type_name -> google.protobuf.Timestamp
-	7,  // 36: sparkly.analytics.v1.AnalyzeParkResponse.recent_incidents:type_name -> sparkly.analytics.v1.Incident
-	26, // 37: sparkly.analytics.v1.AnalyzeParkResponse.chart_points:type_name -> sparkly.analytics.v1.AnalyzeParkResponse.IncidentsChartPoint
-	2,  // 38: sparkly.analytics.v1.GetIncidentsRequest.timerange:type_name -> sparkly.analytics.v1.TimeRange
-	7,  // 39: sparkly.analytics.v1.GetIncidentsResponse.incidents:type_name -> sparkly.analytics.v1.Incident
-	27, // 40: sparkly.analytics.v1.Metric.MetricChartPoint.timestamp:type_name -> google.protobuf.Timestamp
-	27, // 41: sparkly.analytics.v1.GetDevicesSummaryResponse.DeviceSummary.last_seen_at:type_name -> google.protobuf.Timestamp
-	27, // 42: sparkly.analytics.v1.AnalyzeParkResponse.IncidentsChartPoint.timestamp:type_name -> google.protobuf.Timestamp
-	10, // 43: sparkly.analytics.v1.AnalyticsService.GetSummary:input_type -> sparkly.analytics.v1.GetSummaryRequest
-	12, // 44: sparkly.analytics.v1.AnalyticsService.GetDevicesSummary:input_type -> sparkly.analytics.v1.GetDevicesSummaryRequest
-	16, // 45: sparkly.analytics.v1.AnalyticsService.AnalyzePark:input_type -> sparkly.analytics.v1.AnalyzeParkRequest
-	14, // 46: sparkly.analytics.v1.AnalyticsService.AnalyzeDevice:input_type -> sparkly.analytics.v1.AnalyzeDeviceRequest
-	18, // 47: sparkly.analytics.v1.AnalyticsService.GetIncidents:input_type -> sparkly.analytics.v1.GetIncidentsRequest
-	11, // 48: sparkly.analytics.v1.AnalyticsService.GetSummary:output_type -> sparkly.analytics.v1.GetSummaryResponse
-	13, // 49: sparkly.analytics.v1.AnalyticsService.GetDevicesSummary:output_type -> sparkly.analytics.v1.GetDevicesSummaryResponse
-	17, // 50: sparkly.analytics.v1.AnalyticsService.AnalyzePark:output_type -> sparkly.analytics.v1.AnalyzeParkResponse
-	15, // 51: sparkly.analytics.v1.AnalyticsService.AnalyzeDevice:output_type -> sparkly.analytics.v1.AnalyzeDeviceResponse
-	19, // 52: sparkly.analytics.v1.AnalyticsService.GetIncidents:output_type -> sparkly.analytics.v1.GetIncidentsResponse
-	48, // [48:53] is the sub-list for method output_type
-	43, // [43:48] is the sub-list for method input_type
-	43, // [43:43] is the sub-list for extension type_name
-	43, // [43:43] is the sub-list for extension extendee
-	0,  // [0:43] is the sub-list for field type_name
+	27, // 7: sparkly.analytics.v1.Incident.received_at:type_name -> google.protobuf.Timestamp
+	27, // 8: sparkly.analytics.v1.Boot.received_at:type_name -> google.protobuf.Timestamp
+	27, // 9: sparkly.analytics.v1.Crash.received_at:type_name -> google.protobuf.Timestamp
+	4,  // 10: sparkly.analytics.v1.Crash.stack:type_name -> sparkly.analytics.v1.StackFrame
+	22, // 11: sparkly.analytics.v1.Crash.registers:type_name -> sparkly.analytics.v1.Crash.RegistersEntry
+	23, // 12: sparkly.analytics.v1.GetSummaryRequest.group_ids:type_name -> sparkly.analytics.v1.GetSummaryRequest.Groups
+	2,  // 13: sparkly.analytics.v1.GetSummaryRequest.timerange:type_name -> sparkly.analytics.v1.TimeRange
+	27, // 14: sparkly.analytics.v1.GetSummaryResponse.timestamp:type_name -> google.protobuf.Timestamp
+	24, // 15: sparkly.analytics.v1.GetDevicesSummaryResponse.devices:type_name -> sparkly.analytics.v1.GetDevicesSummaryResponse.DeviceSummary
+	27, // 16: sparkly.analytics.v1.GetDevicesSummaryResponse.timestamp:type_name -> google.protobuf.Timestamp
+	2,  // 17: sparkly.analytics.v1.AnalyzeDeviceRequest.timerange:type_name -> sparkly.analytics.v1.TimeRange
+	3,  // 18: sparkly.analytics.v1.AnalyzeDeviceResponse.metrics:type_name -> sparkly.analytics.v1.Metric
+	6,  // 19: sparkly.analytics.v1.AnalyzeDeviceResponse.logs_count:type_name -> sparkly.analytics.v1.LogsCount
+	5,  // 20: sparkly.analytics.v1.AnalyzeDeviceResponse.logs:type_name -> sparkly.analytics.v1.Log
+	8,  // 21: sparkly.analytics.v1.AnalyzeDeviceResponse.boots:type_name -> sparkly.analytics.v1.Boot
+	9,  // 22: sparkly.analytics.v1.AnalyzeDeviceResponse.crashes:type_name -> sparkly.analytics.v1.Crash
+	27, // 23: sparkly.analytics.v1.AnalyzeDeviceResponse.timestamp:type_name -> google.protobuf.Timestamp
+	7,  // 24: sparkly.analytics.v1.AnalyzeDeviceResponse.incidents:type_name -> sparkly.analytics.v1.Incident
+	25, // 25: sparkly.analytics.v1.AnalyzeDeviceResponse.ml_insights:type_name -> sparkly.analytics.v1.AnalyzeDeviceResponse.MLInsights
+	2,  // 26: sparkly.analytics.v1.AnalyzeParkRequest.timerange:type_name -> sparkly.analytics.v1.TimeRange
+	6,  // 27: sparkly.analytics.v1.AnalyzeParkResponse.logs_count:type_name -> sparkly.analytics.v1.LogsCount
+	5,  // 28: sparkly.analytics.v1.AnalyzeParkResponse.logs:type_name -> sparkly.analytics.v1.Log
+	27, // 29: sparkly.analytics.v1.AnalyzeParkResponse.timestamp:type_name -> google.protobuf.Timestamp
+	27, // 30: sparkly.analytics.v1.AnalyzeParkResponse.first_incident_at:type_name -> google.protobuf.Timestamp
+	27, // 31: sparkly.analytics.v1.AnalyzeParkResponse.last_incident_at:type_name -> google.protobuf.Timestamp
+	7,  // 32: sparkly.analytics.v1.AnalyzeParkResponse.recent_incidents:type_name -> sparkly.analytics.v1.Incident
+	26, // 33: sparkly.analytics.v1.AnalyzeParkResponse.chart_points:type_name -> sparkly.analytics.v1.AnalyzeParkResponse.IncidentsChartPoint
+	2,  // 34: sparkly.analytics.v1.GetIncidentsRequest.timerange:type_name -> sparkly.analytics.v1.TimeRange
+	7,  // 35: sparkly.analytics.v1.GetIncidentsResponse.incidents:type_name -> sparkly.analytics.v1.Incident
+	27, // 36: sparkly.analytics.v1.Metric.MetricChartPoint.timestamp:type_name -> google.protobuf.Timestamp
+	27, // 37: sparkly.analytics.v1.GetDevicesSummaryResponse.DeviceSummary.last_seen_at:type_name -> google.protobuf.Timestamp
+	27, // 38: sparkly.analytics.v1.AnalyzeParkResponse.IncidentsChartPoint.timestamp:type_name -> google.protobuf.Timestamp
+	10, // 39: sparkly.analytics.v1.AnalyticsService.GetSummary:input_type -> sparkly.analytics.v1.GetSummaryRequest
+	12, // 40: sparkly.analytics.v1.AnalyticsService.GetDevicesSummary:input_type -> sparkly.analytics.v1.GetDevicesSummaryRequest
+	16, // 41: sparkly.analytics.v1.AnalyticsService.AnalyzePark:input_type -> sparkly.analytics.v1.AnalyzeParkRequest
+	14, // 42: sparkly.analytics.v1.AnalyticsService.AnalyzeDevice:input_type -> sparkly.analytics.v1.AnalyzeDeviceRequest
+	18, // 43: sparkly.analytics.v1.AnalyticsService.GetIncidents:input_type -> sparkly.analytics.v1.GetIncidentsRequest
+	11, // 44: sparkly.analytics.v1.AnalyticsService.GetSummary:output_type -> sparkly.analytics.v1.GetSummaryResponse
+	13, // 45: sparkly.analytics.v1.AnalyticsService.GetDevicesSummary:output_type -> sparkly.analytics.v1.GetDevicesSummaryResponse
+	17, // 46: sparkly.analytics.v1.AnalyticsService.AnalyzePark:output_type -> sparkly.analytics.v1.AnalyzeParkResponse
+	15, // 47: sparkly.analytics.v1.AnalyticsService.AnalyzeDevice:output_type -> sparkly.analytics.v1.AnalyzeDeviceResponse
+	19, // 48: sparkly.analytics.v1.AnalyticsService.GetIncidents:output_type -> sparkly.analytics.v1.GetIncidentsResponse
+	44, // [44:49] is the sub-list for method output_type
+	39, // [39:44] is the sub-list for method input_type
+	39, // [39:39] is the sub-list for extension type_name
+	39, // [39:39] is the sub-list for extension extendee
+	0,  // [0:39] is the sub-list for field type_name
 }
 
 func init() { file_analytics_proto_service_proto_init() }
@@ -2190,7 +2157,6 @@ func file_analytics_proto_service_proto_init() {
 		return
 	}
 	file_analytics_proto_service_proto_msgTypes[3].OneofWrappers = []any{}
-	file_analytics_proto_service_proto_msgTypes[5].OneofWrappers = []any{}
 	file_analytics_proto_service_proto_msgTypes[6].OneofWrappers = []any{}
 	file_analytics_proto_service_proto_msgTypes[7].OneofWrappers = []any{}
 	file_analytics_proto_service_proto_msgTypes[8].OneofWrappers = []any{

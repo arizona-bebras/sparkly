@@ -85,11 +85,8 @@ message Incident {
   string device_id = 4;
   string build_id = 5;
   repeated string group_ids = 6;
-  optional Log cause_log = 7;
-  repeated Metric cause_metrics = 8;
-  google.protobuf.Timestamp timestamp = 9;
-  repeated StackFrame stack = 10;
-  repeated Log breadcrumbs = 12;
+  string signature = 7;
+  google.protobuf.Timestamp received_at = 8;
 }
 
 message Boot {

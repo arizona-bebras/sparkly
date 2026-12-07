@@ -2,12 +2,9 @@ import { createClient } from '@connectrpc/connect';
 import { createConnectTransport } from '@connectrpc/connect-web';
 import {
   BuildService,
-  DeviceSchema,
   DeviceService,
-  IssueSchema,
   IssueService,
   ParkService,
-  ReleaseSchema,
   ReleaseService,
   UserService,
   type Build,

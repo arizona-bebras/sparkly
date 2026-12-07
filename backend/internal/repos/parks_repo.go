@@ -11,7 +11,6 @@ import (
 
 	"github.com/google/uuid"
 	"gorm.io/gorm"
-	"gorm.io/gorm/clause"
 )
 
 type ParkRepo struct {
@@ -31,9 +30,10 @@ func (r *ParkRepo) CreatePark(ctx context.Context, userID uuid.UUID, data domain
 	}
 
 	park := models.Park{
-		ID:          id,
-		Name:        data.Name,
-		Description: data.Description,
+		ID:           id,
+		Name:         data.Name,
+		Description:  data.Description,
+		DevicesCount: 0,
 	}
 
 	err = r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
@@ -69,35 +69,49 @@ func (r *ParkRepo) CreatePark(ctx context.Context, userID uuid.UUID, data domain
 }
 
 func (r *ParkRepo) GetParkByID(ctx context.Context, userID, parkID uuid.UUID) (domain.Park, error) {
+	devicesCountSubQuery := r.db.Table("devices").
+		Select("COUNT(1)").
+		Where("devices.park_id = parks.id")
+
+	tokenSubQuery := r.db.Table("tokens").
+		Select("token").
+		Where("tokens.park_id = parks.id AND is_default = true")
+
 	var park models.Park
-	if err := r.db.Scopes(scope.UserParkScope(userID)).First(&park, "id = ?", parkID).Error; err != nil {
+	err := r.db.Scopes(scope.UserParkScope(userID)).
+		Select("parks.*, (?) AS devices_count, (?) AS default_token", devicesCountSubQuery, tokenSubQuery).
+		First(&park, "parks.id = ?", parkID).Error
+	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return domain.Park{}, domain.ErrParkNotFound
 		}
 		return domain.Park{}, fmt.Errorf("get park db error: %w", err)
 	}
 
-	var parkTokens []models.Token
-	if err := r.db.WithContext(ctx).Model(&park).Association("Tokens").Find(&parkTokens, "is_default = true"); err != nil {
-		return domain.Park{}, fmt.Errorf("failed to find default park token in db: %w", err)
-	}
-
-	if len(parkTokens) == 0 {
+	if park.DefaultToken == "" {
 		return domain.Park{}, domain.ErrTokenNotFound
 	}
 
 	domainPark := park.ToDomain()
-	domainPark.Token = parkTokens[0].Token
 
 	return domainPark, nil
 }
 
 func (r *ParkRepo) GetAllParks(ctx context.Context, userID uuid.UUID) ([]domain.Park, error) {
+
+	devicesCountSubQuery := r.db.Table("devices").
+		Select("COUNT(1)").
+		Where("devices.park_id = parks.id")
+
+	tokenSubQuery := r.db.Table("tokens").
+		Select("token").
+		Where("tokens.park_id = parks.id AND is_default = true")
+
 	var parks []models.Park
-	if err := r.db.WithContext(ctx).
-		Scopes(scope.UserParkScope(userID)).
-		Select("parks.*, (SELECT count(*) FROM devices WHERE devices.park_id = parks.id) AS device_count").
-		Find(&parks).Error; err != nil {
+	err := r.db.Scopes(scope.UserParkScope(userID)).
+		Select("parks.*, (?) AS devices_count, (?) AS default_token", devicesCountSubQuery, tokenSubQuery).
+		Find(&parks).Error
+	if err != nil {
 		return []domain.Park{}, fmt.Errorf("get parks db error: %w", err)
 	}
 
@@ -109,17 +123,42 @@ func (r *ParkRepo) GetAllParks(ctx context.Context, userID uuid.UUID) ([]domain.
 }
 
 func (r *ParkRepo) UpdatePark(ctx context.Context, userID uuid.UUID, parkID uuid.UUID, data domain.UpdateParkParams) (domain.Park, error) {
-	park := models.Park{
-		ID: parkID,
-	}
+	var park models.Park
 
-	if upd := r.db.Scopes(scope.UserParkScope(userID)).Model(&park).Clauses(clause.Returning{}).Updates(models.Park{
-		Name:        data.Name,
-		Description: data.Description,
-	}); upd.Error != nil {
-		return domain.Park{}, fmt.Errorf("update park db error: %w", upd.Error)
-	} else if upd.RowsAffected == 0 {
-		return domain.Park{}, domain.ErrParkNotFound
+	err := r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		upd := tx.Scopes(scope.UserParkScope(userID)).
+			Model(&models.Park{}).
+			Where("id = ?", parkID).
+			Updates(models.Park{
+				Name:        data.Name,
+				Description: data.Description,
+			})
+
+		if upd.Error != nil {
+			return fmt.Errorf("update park db error: %w", upd.Error)
+		}
+		if upd.RowsAffected == 0 {
+			return domain.ErrParkNotFound
+		}
+
+		devicesCountSubQuery := tx.Table("devices").
+			Select("COUNT(1)").
+			Where("devices.park_id = parks.id")
+
+		tokenSubQuery := tx.Table("tokens").
+			Select("token").
+			Where("tokens.park_id = parks.id AND is_default = true").
+			Limit(1)
+
+		return tx.Select("parks.*, (?) AS devices_count, (?) AS default_token", devicesCountSubQuery, tokenSubQuery).
+			First(&park, "parks.id = ?", parkID).Error
+	})
+
+	if err != nil {
+		if errors.Is(err, domain.ErrParkNotFound) {
+			return domain.Park{}, domain.ErrParkNotFound
+		}
+		return domain.Park{}, err
 	}
 
 	return park.ToDomain(), nil

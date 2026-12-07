@@ -154,8 +154,8 @@ type Park struct {
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
 	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
 	Description   string                 `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
-	DeviceCount   int32                  `protobuf:"varint,4,opt,name=device_count,json=deviceCount,proto3" json:"device_count,omitempty"`
-	Token         *string                `protobuf:"bytes,5,opt,name=token,proto3,oneof" json:"token,omitempty"`
+	Token         string                 `protobuf:"bytes,4,opt,name=token,proto3" json:"token,omitempty"`
+	DeviceCount   *int32                 `protobuf:"varint,5,opt,name=device_count,json=deviceCount,proto3,oneof" json:"device_count,omitempty"`
 	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -213,18 +213,18 @@ func (x *Park) GetDescription() string {
 	return ""
 }
 
-func (x *Park) GetDeviceCount() int32 {
-	if x != nil {
-		return x.DeviceCount
-	}
-	return 0
-}
-
 func (x *Park) GetToken() string {
-	if x != nil && x.Token != nil {
-		return *x.Token
+	if x != nil {
+		return x.Token
 	}
 	return ""
+}
+
+func (x *Park) GetDeviceCount() int32 {
+	if x != nil && x.DeviceCount != nil {
+		return *x.DeviceCount
+	}
+	return 0
 }
 
 func (x *Park) GetCreatedAt() *timestamppb.Timestamp {
@@ -247,10 +247,9 @@ type DeviceGroup struct {
 	ParkId        string                 `protobuf:"bytes,2,opt,name=park_id,json=parkId,proto3" json:"park_id,omitempty"`
 	Name          string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
 	Description   string                 `protobuf:"bytes,4,opt,name=description,proto3" json:"description,omitempty"`
-	DeviceCount   int32                  `protobuf:"varint,5,opt,name=device_count,json=deviceCount,proto3" json:"device_count,omitempty"`
-	Token         *string                `protobuf:"bytes,6,opt,name=token,proto3,oneof" json:"token,omitempty"`
-	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	DeviceCount   *int32                 `protobuf:"varint,5,opt,name=device_count,json=deviceCount,proto3,oneof" json:"device_count,omitempty"`
+	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -314,17 +313,10 @@ func (x *DeviceGroup) GetDescription() string {
 }
 
 func (x *DeviceGroup) GetDeviceCount() int32 {
-	if x != nil {
-		return x.DeviceCount
+	if x != nil && x.DeviceCount != nil {
+		return *x.DeviceCount
 	}
 	return 0
-}
-
-func (x *DeviceGroup) GetToken() string {
-	if x != nil && x.Token != nil {
-		return *x.Token
-	}
-	return ""
 }
 
 func (x *DeviceGroup) GetCreatedAt() *timestamppb.Timestamp {
@@ -1356,7 +1348,6 @@ func (x *CreateParkRequest) GetDescription() string {
 type CreateParkResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Park          *Park                  `protobuf:"bytes,1,opt,name=park,proto3" json:"park,omitempty"`
-	ParkToken     string                 `protobuf:"bytes,2,opt,name=park_token,json=parkToken,proto3" json:"park_token,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1396,13 +1387,6 @@ func (x *CreateParkResponse) GetPark() *Park {
 		return x.Park
 	}
 	return nil
-}
-
-func (x *CreateParkResponse) GetParkToken() string {
-	if x != nil {
-		return x.ParkToken
-	}
-	return ""
 }
 
 type GetParkRequest struct {
@@ -4169,30 +4153,29 @@ const file_backend_proto_service_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
-	"updated_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"\x8a\x02\n" +
+	"updated_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"\x91\x02\n" +
 	"\x04Park\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
-	"\vdescription\x18\x03 \x01(\tR\vdescription\x12!\n" +
-	"\fdevice_count\x18\x04 \x01(\x05R\vdeviceCount\x12\x19\n" +
-	"\x05token\x18\x05 \x01(\tH\x00R\x05token\x88\x01\x01\x129\n" +
+	"\vdescription\x18\x03 \x01(\tR\vdescription\x12\x14\n" +
+	"\x05token\x18\x04 \x01(\tR\x05token\x12&\n" +
+	"\fdevice_count\x18\x05 \x01(\x05H\x00R\vdeviceCount\x88\x01\x01\x129\n" +
 	"\n" +
 	"created_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
-	"updated_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAtB\b\n" +
-	"\x06_token\"\xaa\x02\n" +
+	"updated_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAtB\x0f\n" +
+	"\r_device_count\"\x9b\x02\n" +
 	"\vDeviceGroup\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
 	"\apark_id\x18\x02 \x01(\tR\x06parkId\x12\x12\n" +
 	"\x04name\x18\x03 \x01(\tR\x04name\x12 \n" +
-	"\vdescription\x18\x04 \x01(\tR\vdescription\x12!\n" +
-	"\fdevice_count\x18\x05 \x01(\x05R\vdeviceCount\x12\x19\n" +
-	"\x05token\x18\x06 \x01(\tH\x00R\x05token\x88\x01\x01\x129\n" +
+	"\vdescription\x18\x04 \x01(\tR\vdescription\x12&\n" +
+	"\fdevice_count\x18\x05 \x01(\x05H\x00R\vdeviceCount\x88\x01\x01\x129\n" +
 	"\n" +
-	"created_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
+	"created_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
-	"updated_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAtB\b\n" +
-	"\x06_token\"\xd8\x01\n" +
+	"updated_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAtB\x0f\n" +
+	"\r_device_count\"\xd8\x01\n" +
 	"\x06Device\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x17\n" +
@@ -4272,11 +4255,9 @@ const file_backend_proto_service_proto_rawDesc = "" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\"]\n" +
 	"\x11CreateParkRequest\x12\x1d\n" +
 	"\x04name\x18\x01 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18\x1eR\x04name\x12)\n" +
-	"\vdescription\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\vdescription\"a\n" +
+	"\vdescription\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\vdescription\"B\n" +
 	"\x12CreateParkResponse\x12,\n" +
-	"\x04park\x18\x01 \x01(\v2\x18.sparkly.backend.v1.ParkR\x04park\x12\x1d\n" +
-	"\n" +
-	"park_token\x18\x02 \x01(\tR\tparkToken\"*\n" +
+	"\x04park\x18\x01 \x01(\v2\x18.sparkly.backend.v1.ParkR\x04park\"*\n" +
 	"\x0eGetParkRequest\x12\x18\n" +
 	"\x02id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\x02id\"?\n" +
 	"\x0fGetParkResponse\x12,\n" +

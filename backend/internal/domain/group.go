@@ -7,10 +7,11 @@ const (
 )
 
 type Group struct {
-	ID          uuid.UUID
-	Name        string
-	Description string
-	ParkID      uuid.UUID
+	ID           uuid.UUID
+	Name         string
+	Description  string
+	ParkID       uuid.UUID
+	DevicesCount int
 }
 
 type CreateGroupParams struct {

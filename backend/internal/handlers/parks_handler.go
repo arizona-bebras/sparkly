@@ -37,13 +37,15 @@ func (h *ParkHandler) CreatePark(ctx context.Context, r *pb.CreateParkRequest) (
 		return nil, connect.NewError(connect.CodeInternal, "internal error")
 	}
 
+	inMemDevicesCount := int32(park.DevicesCount)
 	return &pb.CreateParkResponse{
 		Park: &pb.Park{
 			Id:          park.ID.String(),
 			Name:        park.Name,
 			Description: park.Desc,
+			Token:       parkToken,
+			DeviceCount: &inMemDevicesCount,
 		},
-		ParkToken: parkToken,
 	}, nil
 }
 
@@ -62,12 +64,14 @@ func (h *ParkHandler) GetPark(ctx context.Context, r *pb.GetParkRequest) (*pb.Ge
 		return nil, connect.NewError(connect.CodeNotFound, "internal error")
 	}
 
+	inMemDevicesCount := int32(park.DevicesCount)
 	return &pb.GetParkResponse{
 		Park: &pb.Park{
 			Id:          park.ID.String(),
 			Name:        park.Name,
 			Description: park.Desc,
-			Token:       &park.Token,
+			Token:       park.Token,
+			DeviceCount: &inMemDevicesCount,
 		},
 	}, nil
 }
@@ -84,11 +88,13 @@ func (h *ParkHandler) GetAllParks(ctx context.Context, r *pb.GetAllParksRequest)
 
 	parksResponse := make([]*pb.Park, len(parks))
 	for i, domainPark := range parks {
+		inMemDevicesCount := int32(domainPark.DevicesCount)
 		parksResponse[i] = &pb.Park{
 			Id:          domainPark.ID.String(),
 			Name:        domainPark.Name,
 			Description: domainPark.Desc,
-			DeviceCount: domainPark.DeviceCount,
+			Token:       domainPark.Token,
+			DeviceCount: &inMemDevicesCount,
 		}
 	}
 	return &pb.GetAllParksResponse{
@@ -117,11 +123,14 @@ func (h *ParkHandler) UpdatePark(ctx context.Context, r *pb.UpdateParkRequest) (
 		return nil, connect.NewError(connect.CodeNotFound, "internal error")
 	}
 
+	inMemDevicesCount := int32(park.DevicesCount)
 	return &pb.UpdateParkResponse{
 		Park: &pb.Park{
 			Id:          park.ID.String(),
 			Name:        park.Name,
 			Description: park.Desc,
+			Token:       park.Token,
+			DeviceCount: &inMemDevicesCount,
 		},
 	}, nil
 }
@@ -168,12 +177,14 @@ func (h *ParkHandler) CreateGroup(ctx context.Context, r *pb.CreateGroupRequest)
 		return nil, connect.NewError(connect.CodeInternal, "internal error")
 	}
 
+	inMemDevicesCount := int32(group.DevicesCount)
 	return &pb.CreateGroupResponse{
 		Group: &pb.DeviceGroup{
 			Id:          group.ID.String(),
 			ParkId:      group.ParkID.String(),
 			Name:        group.Name,
 			Description: group.Description,
+			DeviceCount: &inMemDevicesCount,
 		},
 	}, nil
 }
@@ -196,11 +207,13 @@ func (h *ParkHandler) GetGroup(ctx context.Context, r *pb.GetGroupRequest) (*pb.
 		return nil, connect.NewError(connect.CodeInternal, "internal error")
 	}
 
+	inMemDevicesCount := int32(group.DevicesCount)
 	return &pb.GetGroupResponse{
 		Group: &pb.DeviceGroup{
 			Id:          group.ID.String(),
 			ParkId:      group.ParkID.String(),
 			Name:        group.Name,
+			DeviceCount: &inMemDevicesCount,
 			Description: group.Description,
 		},
 	}, nil
@@ -223,10 +236,12 @@ func (h *ParkHandler) GetGroups(ctx context.Context, r *pb.GetGroupsRequest) (*p
 
 	pbGroups := make([]*pb.DeviceGroup, len(groups))
 	for i, g := range groups {
+		inMemDevicesCount := int32(g.DevicesCount)
 		pbGroups[i] = &pb.DeviceGroup{
 			Id:          g.ID.String(),
 			ParkId:      g.ParkID.String(),
 			Name:        g.Name,
+			DeviceCount: &inMemDevicesCount,
 			Description: g.Description,
 		}
 	}
@@ -256,11 +271,13 @@ func (h *ParkHandler) UpdateGroup(ctx context.Context, r *pb.UpdateGroupRequest)
 		return nil, connect.NewError(connect.CodeInternal, "internal error")
 	}
 
+	inMemDevicesCount := int32(group.DevicesCount)
 	return &pb.UpdateGroupResponse{
 		Group: &pb.DeviceGroup{
 			Id:          group.ID.String(),
 			ParkId:      group.ParkID.String(),
 			Name:        group.Name,
+			DeviceCount: &inMemDevicesCount,
 			Description: group.Description,
 		},
 	}, nil

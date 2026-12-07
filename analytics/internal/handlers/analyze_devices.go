@@ -183,43 +183,19 @@ func crashDomainToPB(crash domain.Crash) *pb.Crash {
 }
 
 func incidentDomainToPB(incident domain.Incident) *pb.Incident {
-	var causeLog *pb.Log
-	if incident.CauseLog != nil {
-		causeLog = logDomainToPB(*incident.CauseLog)
-	}
-
-	causeMetrics := make([]*pb.Metric, 0, len(incident.CauseMetrics))
-	for _, metric := range incident.CauseMetrics {
-		causeMetrics = append(causeMetrics, metricDomainToPB(metric))
-	}
-
-	stack := make([]*pb.StackFrame, 0, len(incident.StackFrames))
-	for _, frame := range incident.StackFrames {
-		stack = append(stack, stackFrameDomainToPB(frame))
-	}
-
-	breadcrumbs := make([]*pb.Log, 0, len(incident.Breadcrumbs))
-	for _, entry := range incident.Breadcrumbs {
-		breadcrumbs = append(breadcrumbs, logDomainToPB(entry))
-	}
-
-	groupIDs := make([]string, 0, len(incident.GroupIDs))
-	for _, groupID := range incident.GroupIDs {
-		groupIDs = append(groupIDs, groupID.String())
+	var buildID string
+	if incident.BuildID != nil {
+		buildID = *incident.BuildID
 	}
 
 	return &pb.Incident{
-		Id:           incident.ID,
-		IssueId:      incident.IssueID,
-		ParkId:       incident.ParkID.String(),
-		DeviceId:     incident.DeviceID.String(),
-		BuildId:      incident.BuildID,
-		GroupIds:     groupIDs,
-		CauseLog:     causeLog,
-		CauseMetrics: causeMetrics,
-		Timestamp:    timestamppb.New(incident.Timestamp),
-		Stack:        stack,
-		Breadcrumbs:  breadcrumbs,
+		Id:         incident.ID,
+		IssueId:    incident.IssueID.String(),
+		ParkId:     incident.ParkID.String(),
+		DeviceId:   incident.DeviceID.String(),
+		BuildId:    buildID,
+		Signature:  incident.Signature,
+		ReceivedAt: timestamppb.New(incident.ReciviedAt),
 	}
 }
 
