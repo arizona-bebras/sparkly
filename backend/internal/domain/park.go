@@ -7,10 +7,11 @@ const (
 )
 
 type Park struct {
-	ID    uuid.UUID
-	Name  string
-	Desc  string
-	Token string
+	ID           uuid.UUID
+	Name         string
+	Desc         string
+	Token        string
+	DevicesCount int
 }
 
 type CreateParkParams struct {

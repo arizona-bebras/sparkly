@@ -13,6 +13,7 @@ import (
 
 	"connectrpc.com/connect/v2"
 	"connectrpc.com/connect/v2/connecthttp"
+	"github.com/ClickHouse/clickhouse-go/v2/lib/driver"
 	"github.com/joho/godotenv"
 
 	"sparkly/analytics/internal/config"
@@ -41,13 +42,13 @@ func run() error {
 	}
 
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
-	conn, err := db.Open(ctx)
+	conn, migrationConn, err := db.Open(ctx)
 	if err != nil {
 		cancel()
 		return fmt.Errorf("db init failed: %w", err)
 	}
 	defer conn.Close()
-	if err := db.Migrate(ctx, conn); err != nil {
+	if err := db.Migrate(ctx, migrationConn); err != nil {
 		cancel()
 		return fmt.Errorf("db migration failed: %w", err)
 	}
@@ -72,6 +73,16 @@ func run() error {
 	}
 	defer rawConsumer.Close()
 
+	symbolicatedBatchesService := services.NewSymbolicatedBatchesService(
+		repos.NewSymbolicatedEventsRepo(conn),
+		repos.NewIncidentsRepo(conn),
+	)
+	resultsConsumer, err := msgq.NewSymbolicatedResultsConsumer(broker, symbolicatedBatchesService)
+	if err != nil {
+		return fmt.Errorf("failed to init symbolication results consumer: %w", err)
+	}
+	defer resultsConsumer.Close()
+
 	groupMembershipRepo := repos.NewGroupMembershipRepo(conn)
 	groupMembershipService := services.NewGroupMembershipService(groupMembershipRepo)
 	deviceGroupsConsumer, err := msgq.NewDeviceGroupsQueueConsumer(broker, groupMembershipService)
@@ -79,8 +90,10 @@ func run() error {
 		return fmt.Errorf("failed to init group_membership consumer: %w", err)
 	}
 
-	appCtx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	signalCtx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	appCtx, cancelApp := context.WithCancelCause(signalCtx)
+	defer cancelApp(nil)
 
 	if err := rawConsumer.Listen(appCtx); err != nil {
 		return fmt.Errorf("failed to start raw persistence consumer: %w", err)
@@ -92,9 +105,21 @@ func run() error {
 		return fmt.Errorf("failed to start group_membership consumer: %w", err)
 	}
 
+	resultsFailure, err := resultsConsumer.Listen(appCtx)
+	if err != nil {
+		return fmt.Errorf("failed to start symbolication results consumer: %w", err)
+	}
+	go func() {
+		select {
+		case err := <-resultsFailure:
+			cancelApp(err)
+		case <-appCtx.Done():
+		}
+	}()
+
 	httpServer := &http.Server{
 		Addr:              ":" + cfg.Port,
-		Handler:           newMux(ingestService),
+		Handler:           newMux(ingestService, conn),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       15 * time.Second,
 		WriteTimeout:      15 * time.Second,
@@ -114,12 +139,19 @@ func run() error {
 	if err := httpServer.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		return fmt.Errorf("server failed: %w", err)
 	}
+	if err := context.Cause(appCtx); err != nil && !errors.Is(err, context.Canceled) {
+		return fmt.Errorf("symbolication results consumer stopped: %w", err)
+	}
 	return nil
 }
 
-func newMux(ingester handlers.ParcelIngester) *http.ServeMux {
+func newMux(ingester handlers.ParcelIngester, db driver.Conn) *http.ServeMux {
 	server := connect.NewServer()
-	analyticsv1connect.RegisterAnalyticsServiceHandler(server, analyticsv1connect.UnimplementedAnalyticsServiceHandler{})
+
+	analyzeDeviceRepo := repos.NewAnalyzeDeviceRepo(db)
+	analyzeDeviceService := services.NewAnalyzeDeviceService(analyzeDeviceRepo)
+	analyzeDeviceHandler := handlers.NewAnalyzeDevicesHandler(analyzeDeviceService)
+	analyticsv1connect.RegisterAnalyticsServiceHandler(server, analyzeDeviceHandler)
 
 	mux := http.NewServeMux()
 	connecthttp.Mount(mux, server)

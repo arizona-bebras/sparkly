@@ -46,16 +46,18 @@ func FromDomain(u *domain.User) User {
 }
 
 type Park struct {
-	ID          uuid.UUID `gorm:"type:uuid;primaryKey"`
-	Name        string    `gorm:"not null"`
-	Description string
-	Users       []User    `gorm:"many2many:user_parks"`
-	Groups      []Group   `gorm:"foreignKey:ParkID;constraint:OnUpdate:CASCADE,OnDelete:CASCADE;"`
-	Devices     []Device  `gorm:"foreignKey:ParkID;constraint:OnUpdate:CASCADE,OnDelete:CASCADE;"`
-	Issues      []Issue   `gorm:"foreignKey:ParkID;constraint:OnUpdate:CASCADE,OnDelete:CASCADE;"`
-	Builds      []Build   `gorm:"foreignKey:ParkID;constraint:OnUpdate:CASCADE,OnDelete:CASCADE;"`
-	Releases    []Release `gorm:"foreignKey:ParkID;constraint:OnUpdate:CASCADE,OnDelete:CASCADE;"`
-	Tokens      Token     `gorm:"foreignKey:ParkID;constraint:OnUpdate:CASCADE,OnDelete:CASCADE;"`
+	ID           uuid.UUID `gorm:"type:uuid;primaryKey"`
+	Name         string    `gorm:"not null"`
+	Description  string
+	Users        []User    `gorm:"many2many:user_parks"`
+	Groups       []Group   `gorm:"foreignKey:ParkID;constraint:OnUpdate:CASCADE,OnDelete:CASCADE;"`
+	Devices      []Device  `gorm:"foreignKey:ParkID;constraint:OnUpdate:CASCADE,OnDelete:CASCADE;"`
+	DevicesCount int       `gorm:"->;-:migration"`
+	Issues       []Issue   `gorm:"foreignKey:ParkID;constraint:OnUpdate:CASCADE,OnDelete:CASCADE;"`
+	Builds       []Build   `gorm:"foreignKey:ParkID;constraint:OnUpdate:CASCADE,OnDelete:CASCADE;"`
+	Releases     []Release `gorm:"foreignKey:ParkID;constraint:OnUpdate:CASCADE,OnDelete:CASCADE;"`
+	Tokens       Token     `gorm:"foreignKey:ParkID;constraint:OnUpdate:CASCADE,OnDelete:CASCADE;"`
+	DefaultToken string    `gorm:"->;-:migration"`
 }
 
 func (Park) TableName() string {
@@ -64,9 +66,11 @@ func (Park) TableName() string {
 
 func (p Park) ToDomain() domain.Park {
 	return domain.Park{
-		ID:   p.ID,
-		Name: p.Name,
-		Desc: p.Description,
+		ID:           p.ID,
+		Name:         p.Name,
+		Desc:         p.Description,
+		DevicesCount: p.DevicesCount,
+		Token:        p.DefaultToken,
 	}
 }
 
@@ -79,12 +83,13 @@ func (_ Park) FromDomain(p domain.Park) Park {
 }
 
 type Group struct {
-	ID          uuid.UUID `gorm:"type:uuid;primaryKey"`
-	Name        string    `gorm:"not null"`
-	Description string
-	ParkID      uuid.UUID `gorm:"type:uuid;not null;index"`
-	Devices     []Device  `gorm:"many2many:group_devices"`
-	Tokens      []Token   `gorm:"many2many:group_tokens"`
+	ID           uuid.UUID `gorm:"type:uuid;primaryKey"`
+	Name         string    `gorm:"not null"`
+	Description  string
+	ParkID       uuid.UUID `gorm:"type:uuid;not null;index"`
+	Devices      []Device  `gorm:"many2many:group_devices"`
+	DevicesCount int       `gorm:"->;-:migration"`
+	Tokens       []Token   `gorm:"many2many:group_tokens"`
 }
 
 func (Group) TableName() string {
@@ -93,10 +98,11 @@ func (Group) TableName() string {
 
 func (g Group) ToDomain() domain.Group {
 	return domain.Group{
-		ID:          g.ID,
-		Name:        g.Name,
-		Description: g.Description,
-		ParkID:      g.ParkID,
+		ID:           g.ID,
+		Name:         g.Name,
+		Description:  g.Description,
+		DevicesCount: g.DevicesCount,
+		ParkID:       g.ParkID,
 	}
 }
 
