@@ -347,5 +347,25 @@ export const client = {
   },
 };
 
-export type { Device, Issue, Release, AnalyzeDeviceRequest, AnalyzeDeviceResponse, Log };
-export { IssueSeverity, DeviceSchema, IssueSchema, ReleaseSchema, AnalyticsService, LogLevel };
+export type {
+  Build,
+  Device,
+  DeviceGroup,
+  Issue,
+  Park,
+  Release,
+  AnalyzeDeviceRequest,
+  AnalyzeDeviceResponse,
+  Log,
+};
+export {
+  IssueSeverity,
+  BuildSchema,
+  BuildService,
+  DeviceSchema,
+  IssueSchema,
+  ReleaseSchema,
+  ReleaseService,
+  AnalyticsService,
+  LogLevel,
+};
