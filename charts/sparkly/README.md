@@ -69,6 +69,7 @@ provide a Secret containing a complete URI.
 | `sparkly-s3-app` | `RUSTFS_ACCESS_KEY`, `RUSTFS_SECRET_KEY` | backend only |
 | `sparkly-device-provisioner` | `provisioner.key`, `provisioner.kid` | backend only |
 | `sparkly-device-trust` | `root_ca.crt` | backend and Envoy |
+| `sparkly-mcp` | `postgres-dsn`, `clickhouse-dsn`, `cursor-key` | optional MCP |
 
 `uri` is a complete `amqp://user:password@service.namespace.svc:5672/vhost` (or
 `amqps://...`) connection string; percent-encode credentials and the vhost.
@@ -78,6 +79,10 @@ private key; `provisioner.kid` is its provisioner key ID. `root_ca.crt` is the
 trusted PEM root bundle for the **device CA**, also used by backend to connect to
 step-ca and validate issued device chains. It is independent of the server TLS
 issuer's root and is not inferred from a server Secret's `ca.crt`.
+
+When MCP is enabled, it fetches public signing keys through Envoy's
+`/.well-known/jwks.json` route. Set `mcp.jwksURL` to a trusted HTTPS JWKS URL
+if the signing backend is outside the release. No token file is mounted.
 
 For example, import provisioner and trust files obtained securely from your CA
 administrator (the chart never needs the root/intermediate private keys):

@@ -211,6 +211,9 @@
             }
           }
         },
+        "mcp": {
+          "$ref": "#/properties/components/properties/ml"
+        },
         "symbolicator": {
           "type": "object",
           "required": [
@@ -327,6 +330,13 @@
           "type": "string",
           "minLength": 1
         }
+      }
+    },
+    "mcp": {
+      "type": "object",
+      "properties": {
+        "secretName": {"type": "string", "minLength": 1},
+        "jwksURL": {"type": "string", "pattern": "^(https?://[^/]+/.*)?$"}
       }
     },
     "stepCA": {

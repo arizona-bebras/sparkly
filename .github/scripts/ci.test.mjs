@@ -11,6 +11,7 @@ const projects = {
   frontend: { targets: { check: {}, build: {} } },
   backend: { targets: { check: {}, build: {} } },
   ml: { targets: { check: {} } },
+  mcp: { targets: { check: {} } },
   proto: { targets: { check: {} } },
 };
 
@@ -21,6 +22,14 @@ test('runs affected projects and distinguishes check-only components', () => {
     ['ml'],
   );
   assert.equal(plan.find((item) => item.project === 'ml').build, false);
+});
+
+test('selects the standalone MCP checks for MCP changes', () => {
+  const plan = makePlan(projects, ['mcp'], ['mcp/src/sparkly_mcp/server.py']);
+  const affected = plan.filter((item) => item.affected);
+  assert.deepEqual(affected.map(({ project, runtime, check }) => [project, runtime, check]), [
+    ['mcp', 'python', true],
+  ]);
 });
 
 test('CI and shared tooling changes verify every component', () => {

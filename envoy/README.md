@@ -10,6 +10,13 @@ Envoy terminates device TLS and forwards device identity to the allowed upstream
 
 Set `ENVOY_PORT`, `ENVOY_DEVICE_PORT`, or `ENVOY_ENROLLMENT_PORT` to change host ports. The TLS listeners accept HTTP/1.1 and HTTP/2 and require TLS 1.2 or newer. Paths and methods are explicitly allowed; other device/enrollment requests return 404. Plaintext application ingress also returns 404 for `/ingest` and `/devices/reg`.
 
+## MCP access
+
+The application listener routes `ParkService/IssueMcpToken` through the existing
+backend session check. It forwards only the Bearer credential for `/mcp`, not
+session cookies. MCP validates the token using the public keys served at
+`GET /.well-known/jwks.json`; no session is required to fetch the keys.
+
 ## Root CA download
 
 Envoy serves `GET /.well-known/root-ca.crt` directly from `/run/envoy-pki/root_ca.crt`, with PEM content type and a download filename of `root_ca.crt`. `HEAD` is also supported; other methods return 405. It is available through both the application HTTP listener and enrollment HTTPS listener.

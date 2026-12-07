@@ -118,11 +118,11 @@ class ChartTests(unittest.TestCase):
     def test_service_names_match_image_config_independent_of_release_name(self):
         docs = render("--set", "fullnameOverride=custom", "--set", "routing.appHost=example.test",
                       "--set", "certificates.enabled=false", "--set", "networkPolicy.enabled=false",
-                      "--set", "components.ml.enabled=true")
+                      "--set", "components.ml.enabled=true,components.mcp.enabled=true")
         self.assertFalse(by_kind(docs, "Certificate"))
         self.assertFalse(by_kind(docs, "NetworkPolicy"))
         services = {s["metadata"]["name"]: s for s in by_kind(docs, "Service")}
-        self.assertEqual(set(services), {"envoy", "frontend", "backend", "analytics", "ml"})
+        self.assertEqual(set(services), {"envoy", "frontend", "backend", "analytics", "ml", "mcp"})
         envoy = yaml.safe_load((ROOT / "envoy/envoy.yaml").read_text())
         for cluster in envoy["static_resources"]["clusters"]:
             endpoint = cluster["load_assignment"]["endpoints"][0]["lb_endpoints"][0]["endpoint"]
@@ -138,13 +138,47 @@ class ChartTests(unittest.TestCase):
         for route in by_kind(docs, "IngressRouteTCP"):
             self.assertEqual(route["spec"]["routes"][0]["services"][0]["name"], "envoy")
 
+    def test_mcp_uses_database_credentials_and_backend_jwks(self):
+        self.assertNotIn("mcp", {d["metadata"]["name"] for d in by_kind(self.docs, "Service")})
+        docs = render("--set", "components.mcp.enabled=true")
+        policies = {p["spec"]["podSelector"]["matchLabels"]["app.kubernetes.io/component"]: p["spec"]
+                    for p in by_kind(docs, "NetworkPolicy")}
+
+        def callers_for(component):
+            return {p["podSelector"]["matchLabels"]["app.kubernetes.io/component"]
+                    for p in policies[component]["ingress"][0]["from"]}
+
+        self.assertEqual(callers_for("mcp"), {"envoy"})
+        self.assertEqual(callers_for("backend"), {"envoy"})
+        workloads = {d["metadata"]["labels"]["app.kubernetes.io/component"]: d["spec"]["template"]["spec"]
+                     for d in by_kind(docs, "Deployment")}
+        backend = {i["name"]: i for i in workloads["backend"]["containers"][0]["env"]}
+        mcp = {i["name"]: i for i in workloads["mcp"]["containers"][0]["env"]}
+        for name, key in {"MCP_POSTGRES_DSN": "postgres-dsn", "MCP_CLICKHOUSE_DSN": "clickhouse-dsn",
+                          "MCP_CURSOR_KEY": "cursor-key"}.items():
+            self.assertNotIn(name, backend)
+            self.assertEqual(mcp[name]["valueFrom"]["secretKeyRef"], {"name": "sparkly-mcp", "key": key})
+        self.assertEqual(mcp["MCP_JWKS_URL"]["value"], "http://envoy:10000/.well-known/jwks.json")
+        self.assertEqual([volume["name"] for volume in workloads["mcp"]["volumes"]], ["tmp"])
+        jwks_ingress = policies["envoy"]["ingress"][1]
+        self.assertEqual(jwks_ingress["from"][0]["podSelector"]["matchLabels"]
+                         ["app.kubernetes.io/component"], "mcp")
+        self.assertEqual(jwks_ingress["ports"], [{"protocol": "TCP", "port": 10000}])
+        standalone = render("--set", "components.mcp.enabled=true,components.backend.enabled=false,"
+                            "components.frontend.enabled=false,mcp.jwksURL=https://keys.example.test/jwks.json")
+        deployment = next(doc for doc in by_kind(standalone, "Deployment")
+                          if doc["metadata"]["labels"]["app.kubernetes.io/component"] == "mcp")
+        environment = {entry["name"]: entry["value"] for entry in
+                       deployment["spec"]["template"]["spec"]["containers"][0]["env"] if "value" in entry}
+        self.assertEqual(environment["MCP_JWKS_URL"], "https://keys.example.test/jwks.json")
+
     def test_packaged_release_selects_matching_images(self):
         with tempfile.TemporaryDirectory() as destination:
             subprocess.run(["helm", "package", str(CHART), "--version", "1.2.3",
                             "--app-version", "1.2.3", "--destination", destination],
                            check=True, capture_output=True, text=True)
             result = subprocess.run(["helm", "template", "release", f"{destination}/sparkly-1.2.3.tgz",
-                                     "--set", "components.ml.enabled=true"],
+                                     "--set", "components.ml.enabled=true,components.mcp.enabled=true"],
                                     check=True, capture_output=True, text=True)
             docs = [d for d in yaml.safe_load_all(result.stdout) if d]
         for deployment in by_kind(docs, "Deployment"):

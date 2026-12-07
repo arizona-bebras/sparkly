@@ -11,6 +11,14 @@ Device enrollment uses step-ca to sign a device-generated CSR. See [device certi
 
 `cmd/backend` is the composition root: it resolves environment settings, constructs the step-ca adapter, and injects it into the service. Replacing the CA implementation does not require changing the enrollment workflow.
 
+## MCP access
+
+`ParkService/IssueMcpToken` issues a 30-minute token for one park after
+checking the signed-in user's park membership. Call it through Envoy using the
+standard user session. MCP verifies the token with the same public keys
+published at `/.well-known/jwks.json`; no MCP-specific signing key is needed.
+See the [MCP client instructions](../mcp/docs/MCP.md#выпустить-токен).
+
 ## Checks
 
 Run checks from this directory with `go test ./...`.

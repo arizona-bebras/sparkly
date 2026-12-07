@@ -77,7 +77,7 @@ test('Envoy routing, JWT authentication, and device mTLS', { timeout: 90000 }, a
     .replaceAll('/etc/envoy/', `${runtimeDirectory}/`)
     .replaceAll('/run/envoy-pki', runtimeDirectory);
   const host = process.env.ENVOY_BIN ? '127.0.0.1' : 'host.docker.internal';
-  for (const service of ['frontend', 'backend', 'analytics', 'ml']) {
+  for (const service of ['frontend', 'backend', 'analytics', 'ml', 'mcp']) {
     const server = createServer((req, res) => {
       if (service === 'backend' && req.url === '/.well-known/jwks.json') {
         res.writeHead(jwksAvailable ? 200 : 503, { 'content-type': 'application/json' });
@@ -91,6 +91,7 @@ test('Envoy routing, JWT authentication, and device mTLS', { timeout: 90000 }, a
       res.end(JSON.stringify({ service, path: req.url, user: req.headers['x-user-id'] ?? null,
         token: req.headers['x-token-id'] ?? null,
         device: req.headers['x-device-id'] ?? null, park: req.headers['x-park-id'] ?? null,
+        ...(service === 'mcp' ? { authorization: req.headers.authorization, cookie: req.headers.cookie } : {}),
         forwardedCertificate: req.headers['x-forwarded-client-cert'] ?? null }));
     });
     fixtures.push(server);
@@ -146,6 +147,22 @@ test('Envoy routing, JWT authentication, and device mTLS', { timeout: 90000 }, a
   assert.ok(ready, `Envoy failed to start. Install Docker (Linux host networking) or set ENVOY_BIN.\n${spawnError ?? ''}\n${logs}`);
 
   const auth = (value = token()) => ({ cookie: `access_token=${value}` });
+  await t.test('MCP receives the Bearer token without a backend session', async () => {
+    const response = await request('/mcp', {
+      authorization: 'Bearer fixture-park-token',
+      cookie: 'access_token=invalid',
+      'x-park-id': 'untrusted',
+    });
+    assert.equal(response.status, 200);
+    const data = await response.json();
+    assert.equal(data.service, 'mcp');
+    assert.equal(data.authorization, 'Bearer fixture-park-token');
+    assert.equal(data.cookie, undefined);
+    assert.equal(data.park, null);
+    for (const path of ['/.well-known/oauth-protected-resource/mcp', '/oauth/mcp/token', '/api/mcp/token']) {
+      assert.equal((await (await request(path)).json()).service, 'frontend');
+    }
+  });
   const rpc = '/sparkly.backend.v1.ParkService/GetAllParks';
   await t.test('root CA download is public even when JWKS is unavailable', async () => {
     const response = await request('/.well-known/root-ca.crt', {
@@ -166,6 +183,11 @@ test('Envoy routing, JWT authentication, and device mTLS', { timeout: 90000 }, a
     assert.equal((await request(rpc, auth())).status, 401);
     assert.equal((await request(rpc, { cookie: `refresh_token=${refreshToken()}` })).status, 401);
     jwksAvailable = true;
+  });
+  await t.test('JWKS is public and publishes the backend signing key', async () => {
+    const response = await request('/.well-known/jwks.json');
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { keys: [jwk] });
   });
   for (const path of ['/', '/auth/signin', '/auth/signup', '/_app/immutable/app.js',
     '/sparkly.backend.v1.UserService/Reg', '/sparkly.backend.v1.UserService/GetToken',
@@ -191,6 +213,7 @@ test('Envoy routing, JWT authentication, and device mTLS', { timeout: 90000 }, a
   }
   const protectedRoutes = [
     [rpc, 'backend', rpc],
+    ['/sparkly.backend.v1.ParkService/IssueMcpToken', 'backend', '/sparkly.backend.v1.ParkService/IssueMcpToken'],
     ['/sparkly.backend.v1.UserService/CheckAuth', 'backend', '/sparkly.backend.v1.UserService/CheckAuth'],
     ['/sparkly.backend.v1.UserService/Reg/extra', 'backend', '/sparkly.backend.v1.UserService/Reg/extra'],
     [`${rpc}?probe=1`, 'backend', `${rpc}?probe=1`],
@@ -218,6 +241,7 @@ test('Envoy routing, JWT authentication, and device mTLS', { timeout: 90000 }, a
     ['non-string id', auth(token({ id: 123 }))],
     ['unsafe id', auth(token({ id: 'user\r\nspoof: yes' }))],
     ['refresh token in access cookie', auth(token({ type: 'refresh' }))],
+    ['MCP token in access cookie', auth(token({ type: 'mcp', aud: 'sparkly-mcp' }))],
     ['access token in refresh cookie', { cookie: `refresh_token=${token()}` }],
     ['Authorization header only', { authorization: `Bearer ${token()}` }],
   ];
@@ -291,7 +315,10 @@ test('Envoy routing, JWT authentication, and device mTLS', { timeout: 90000 }, a
     });
   }
   await t.test('unknown RPC namespace requires auth then returns 404', async () => {
-    for (const path of ['/sparkly.future.v1.Service/Call']) {
+    for (const path of [
+      '/sparkly.future.v1.Service/Call',
+      '/sparkly.backend.internal.v1.MCPReadService/GetParkContext',
+    ]) {
       assert.equal((await request(path)).status, 401);
       assert.equal((await request(path, auth())).status, 404);
     }
