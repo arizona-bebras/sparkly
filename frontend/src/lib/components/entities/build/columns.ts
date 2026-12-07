@@ -1,15 +1,20 @@
 import { createColumnHelper, renderComponent } from '@tanstack/svelte-table';
 import type { Build, Release } from '$proto';
 import type { DataTableFeatures } from '$lib/components/ui/data-table/data-table-features.js';
-import SupplyDate from '../supply/SupplyDate.svelte';
 import { supplyHref } from '../supply/supply-view.js';
-import BuildNameCell from './cells/BuildNameCell.svelte';
+import BuildActionsCell from './cells/BuildActionsCell.svelte';
 import BuildCommitCell from './cells/BuildCommitCell.svelte';
+import BuildDateCell from './cells/BuildDateCell.svelte';
+import BuildNameCell from './cells/BuildNameCell.svelte';
 import BuildReleaseCell from './cells/BuildReleaseCell.svelte';
 
 const columnHelper = createColumnHelper<DataTableFeatures, Build>();
 
-export function buildColumns(getSearch: () => string, getReleases: () => Map<string, Release>) {
+export function buildColumns(
+  getSearch: () => string,
+  getReleases: () => Map<string, Release>,
+  onDelete: (build: Build) => void,
+) {
   return columnHelper.columns([
     columnHelper.accessor('id', {
       header: 'Сборка',
@@ -32,17 +37,17 @@ export function buildColumns(getSearch: () => string, getReleases: () => Map<str
       header: 'Git-коммит',
       cell: ({ getValue }) => renderComponent(BuildCommitCell, { commit: getValue() }),
     }),
-    columnHelper.display({
-      id: 'artifacts',
-      header: 'Артефакты',
-      cell: ({ row }) =>
-        [row.original.elfObjectKey && 'ELF', row.original.dwarfObjectKey && 'DWARF']
-          .filter(Boolean)
-          .join(' · ') || 'Нет',
-    }),
     columnHelper.accessor('createdAt', {
       header: 'Дата создания',
-      cell: ({ getValue }) => renderComponent(SupplyDate, { value: getValue() }),
+      cell: ({ getValue }) => renderComponent(BuildDateCell, { value: getValue() }),
+    }),
+    columnHelper.display({
+      id: 'actions',
+      header: '',
+      cell: ({ row }) =>
+        renderComponent(BuildActionsCell, {
+          onDelete: () => onDelete(row.original),
+        }),
     }),
   ]);
 }

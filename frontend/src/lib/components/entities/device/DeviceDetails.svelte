@@ -12,12 +12,12 @@
   import DeviceGroupsCell from './cells/DeviceGroupsCell.svelte';
   import DeviceLogsConsole from './DeviceLogsConsole.svelte';
   import DeviceLogsTimeline from './DeviceLogsTimeline.svelte';
-  import { receivedTime, uuidPattern, type LogWindow } from './device-view.js';
+  import { uuidPattern } from './device-view.js';
 
   let { parkId, deviceId }: { parkId: string; deviceId: string } = $props();
   let range = $state<TimeRange>();
-  let logWindow = $state<LogWindow>();
-  let logsPanel = $state<HTMLElement>();
+  let activeLogId = $state<string | null>(null);
+  let selectedLogLevels = $state<number[]>([]);
   let copied = $state<boolean>();
   const validId = $derived(uuidPattern.test(deviceId));
   const deviceQuery = createQuery(() => ({
@@ -63,22 +63,16 @@
     };
   });
   const telemetry = $derived(analysisQuery.data);
-  const lastBoot = $derived(telemetry?.boots[0]);
   const unavailable = $derived(
     !validId ||
       (!deviceQuery.isPending &&
         !device &&
         (!deviceQuery.isError || ConnectError.from(deviceQuery.error).code === Code.NotFound)),
   );
-  const number = new Intl.NumberFormat('ru-RU');
 
-  function filterLogs(window: LogWindow | undefined, jump = false) {
-    logWindow = window;
-    if (jump) logsPanel?.focus();
-  }
   function changeRange(value: TimeRange | undefined) {
     range = value;
-    logWindow = undefined;
+    activeLogId = null;
   }
 
   async function copyDeviceId() {
@@ -188,55 +182,25 @@
           Не удалось обновить телеметрию. Показаны последние загруженные данные.
         </p>
       {/if}
-      <dl
-        class="grid grid-cols-2 gap-3 rounded-lg border bg-card px-4 py-3 text-sm md:grid-cols-4 md:gap-4"
-      >
-        <div>
-          <dt class="text-xs text-muted-foreground">Логи</dt>
-          <dd class="mt-1 font-medium tabular-nums">
-            {number.format(telemetry.logsCount?.total ?? telemetry.logs.length)}
-          </dd>
-        </div>
-        <div>
-          <dt class="text-xs text-muted-foreground">Ошибки и FATAL</dt>
-          <dd class="mt-1 font-medium tabular-nums">
-            {telemetry.logsCount
-              ? number.format(telemetry.logsCount.error + telemetry.logsCount.fatal)
-              : '—'}
-          </dd>
-        </div>
-        <div>
-          <dt class="text-xs text-muted-foreground">Последний запуск за период</dt>
-          <dd class="mt-1 font-medium tabular-nums">
-            {receivedTime(lastBoot?.receivedAt)?.label ?? 'Нет данных'}
-          </dd>
-        </div>
-        <div>
-          <dt class="text-xs text-muted-foreground">Прошивка последнего запуска</dt>
-          <dd class="mt-1 font-medium break-all">{lastBoot?.firmwareVersion || 'Нет данных'}</dd>
-        </div>
-      </dl>
       {#key `${range.from.toISOString()}/${range.to.toISOString()}`}
-        <DeviceLogsTimeline
-          {telemetry}
-          from={range.from.getTime()}
-          to={range.to.getTime() + 1}
-          window={logWindow}
-          onWindow={filterLogs}
-        />
-        <section
-          tabindex="-1"
-          bind:this={logsPanel}
-          aria-label="Журнал устройства"
-          class="scroll-mt-16 rounded-lg outline-offset-4 focus-visible:outline-ring"
-        >
+        <div class="overflow-hidden rounded-lg border bg-card">
+          <div class="p-4 pb-3 sm:p-5">
+            <DeviceLogsTimeline
+              logs={telemetry.logs}
+              boots={telemetry.boots}
+              crashes={telemetry.crashes}
+              from={range.from}
+              to={range.to}
+              bind:activeItemId={activeLogId}
+              bind:selectedLevels={selectedLogLevels}
+            />
+          </div>
           <DeviceLogsConsole
             logs={telemetry.logs}
-            total={telemetry.logsCount?.total ?? BigInt(telemetry.logs.length)}
-            window={logWindow}
-            onClearWindow={() => filterLogs(undefined)}
+            bind:activeLogId
+            bind:selectedLevels={selectedLogLevels}
           />
-        </section>
+        </div>
       {/key}
     {/if}
   {/if}

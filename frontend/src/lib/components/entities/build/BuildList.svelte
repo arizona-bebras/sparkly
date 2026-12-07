@@ -1,11 +1,18 @@
 <script lang="ts">
   import { page } from '$app/state';
-  import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
+  import {
+    createMutation,
+    createQuery,
+    keepPreviousData,
+    useQueryClient,
+  } from '@tanstack/svelte-query';
   import { RefreshCw } from '@lucide/svelte';
   import { Button } from '$lib/components/ui/button/index.js';
+  import * as Dialog from '$lib/components/ui/dialog/index.js';
   import DataTable from '$lib/components/ui/data-table/data-table.svelte';
   import FeedbackState from '$lib/components/ui/feedback-state.svelte';
   import PageHeader from '$lib/components/ui/page-header.svelte';
+  import { client, type Build } from '$proto';
   import SupplyFilters from '../supply/SupplyFilters.svelte';
   import SupplyResults from '../supply/SupplyResults.svelte';
   import {
@@ -22,6 +29,8 @@
   import { buildColumns } from './columns.js';
 
   let { parkId }: { parkId: string } = $props();
+  const queryClient = useQueryClient();
+  let deletingBuild = $state<Build | null>(null);
   const search = $derived(page.url.searchParams);
   const commit = $derived(search.get('q')?.trim() ?? '');
   const requestedRelease = $derived(search.get('release') ?? '');
@@ -43,10 +52,23 @@
   const releaseQuery = createQuery(() => ({ ...releasesQueryOptions(parkId), retry: false }));
   const releases = $derived(releaseQuery.data ?? []);
   const releasesById = $derived(new Map(releases.map((release) => [release.id, release])));
+  const deleteMutation = createMutation(() => ({
+    mutationKey: ['deleteBuild', parkId],
+    mutationFn: async (id: string) => {
+      return await client.build.deleteBuild({ id });
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['builds', parkId] });
+    },
+  }));
+
   const builds = $derived(buildsQuery.data ?? []);
   const columns = buildColumns(
     () => page.url.search,
     () => releasesById,
+    (build) => {
+      deletingBuild = build;
+    },
   );
 
   function reset() {
@@ -146,3 +168,35 @@
     </DataTable>
   </SupplyResults>
 </div>
+
+<Dialog.Root
+  open={!!deletingBuild}
+  onOpenChange={(open) => {
+    if (!open) deletingBuild = null;
+  }}
+>
+  <Dialog.Content class="sm:max-w-md">
+    <Dialog.Header>
+      <Dialog.Title>Удалить сборку</Dialog.Title>
+      <Dialog.Description>
+        Вы уверены, что хотите удалить эту сборку? Это действие нельзя отменить.
+      </Dialog.Description>
+    </Dialog.Header>
+
+    <Dialog.Footer class="gap-2 sm:gap-0">
+      <Button variant="outline" onclick={() => (deletingBuild = null)}>Отмена</Button>
+      <Button
+        variant="destructive"
+        disabled={deleteMutation.isPending}
+        onclick={async () => {
+          if (deletingBuild) {
+            await deleteMutation.mutateAsync(deletingBuild.id);
+            deletingBuild = null;
+          }
+        }}
+      >
+        Удалить
+      </Button>
+    </Dialog.Footer>
+  </Dialog.Content>
+</Dialog.Root>

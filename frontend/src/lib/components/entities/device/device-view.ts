@@ -1,5 +1,5 @@
 import { timestampDate, type Timestamp } from '@bufbuild/protobuf/wkt';
-import { LogLevel } from '$proto';
+import { LogLevel, type Log } from '$proto';
 
 export const devicePageSize = 10;
 export const uuidPattern = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
@@ -57,6 +57,12 @@ export function logLevel(value: LogLevel) {
 export interface LogWindow {
   from: number;
   to: number;
+}
+
+export function logItemId(log: Log, index: number): string {
+  const sec = log.timestamp?.seconds ?? 0n;
+  const nanos = log.timestamp?.nanos ?? 0;
+  return `log-${index}-${sec}-${nanos}`;
 }
 
 export function inLogWindow(timestamp: Timestamp | undefined, window: LogWindow) {

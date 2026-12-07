@@ -1,11 +1,13 @@
 <script lang="ts">
   import { page } from '$app/state';
-  import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
+  import { createQuery, keepPreviousData, useQueryClient } from '@tanstack/svelte-query';
   import { History, List, Plus, RefreshCw } from '@lucide/svelte';
   import { Button, buttonVariants } from '$lib/components/ui/button/index.js';
+  import * as Dialog from '$lib/components/ui/dialog/index.js';
   import DataTable from '$lib/components/ui/data-table/data-table.svelte';
   import FeedbackState from '$lib/components/ui/feedback-state.svelte';
   import PageHeader from '$lib/components/ui/page-header.svelte';
+  import ReleaseForm from '$lib/components/forms/release/Release.svelte';
   import SupplyFilters from '../supply/SupplyFilters.svelte';
   import SupplyResults from '../supply/SupplyResults.svelte';
   import {
@@ -22,6 +24,8 @@
   import ReleaseTimeline from './ReleaseTimeline.svelte';
 
   let { parkId }: { parkId: string } = $props();
+  const queryClient = useQueryClient();
+  let isCreateOpen = $state(false);
   const search = $derived(page.url.searchParams);
   const name = $derived(search.get('q')?.trim() ?? '');
   const version = $derived(search.get('version')?.trim() ?? '');
@@ -29,8 +33,7 @@
   const to = $derived(search.get('to') ?? '');
   const range = $derived(supplyDateRange(from, to));
   const filtered = $derived(!!(name || version || range));
-  const history = $derived(search.get('view') === 'history');
-  const createHref = $derived(supplyHref(parkId, 'releases', 'new', page.url.search));
+  const history = $derived(search.get('view') !== 'table');
 
   const query = createQuery(() => ({
     ...releasesQueryOptions(parkId, name, version, from, to),
@@ -42,8 +45,8 @@
 
   function viewHref(showHistory: boolean) {
     const params = new URLSearchParams(search);
-    if (showHistory) params.set('view', 'history');
-    else params.delete('view');
+    if (showHistory) params.delete('view');
+    else params.set('view', 'table');
     const queryString = params.toString();
     return supplyHref(parkId, 'releases', undefined, queryString ? `?${queryString}` : '');
   }
@@ -65,9 +68,9 @@
       >
         <RefreshCw class="size-4" aria-hidden="true" /> Обновить
       </Button>
-      <a href={createHref} class={buttonVariants({ class: 'rounded-md max-sm:h-11' })}>
+      <Button class="cursor-pointer rounded-md max-sm:h-11" onclick={() => (isCreateOpen = true)}>
         <Plus class="size-4" aria-hidden="true" /> Создать релиз
-      </a>
+      </Button>
     {/snippet}
   </PageHeader>
 
@@ -88,17 +91,6 @@
       class="inline-flex shrink-0 gap-0.5 rounded-lg border bg-card p-0.5"
     >
       <a
-        href={viewHref(false)}
-        aria-current={!history ? 'page' : undefined}
-        class={buttonVariants({
-          variant: !history ? 'secondary' : 'ghost',
-          size: 'sm',
-          class: 'rounded-md max-sm:h-11',
-        })}
-      >
-        <List class="size-4" aria-hidden="true" /> Таблица
-      </a>
-      <a
         href={viewHref(true)}
         aria-current={history ? 'page' : undefined}
         class={buttonVariants({
@@ -108,6 +100,17 @@
         })}
       >
         <History class="size-4" aria-hidden="true" /> История
+      </a>
+      <a
+        href={viewHref(false)}
+        aria-current={!history ? 'page' : undefined}
+        class={buttonVariants({
+          variant: !history ? 'secondary' : 'ghost',
+          size: 'sm',
+          class: 'rounded-md max-sm:h-11',
+        })}
+      >
+        <List class="size-4" aria-hidden="true" /> Таблица
       </a>
     </nav>
   </div>
@@ -135,7 +138,7 @@
   >
     {#if history}
       {#if releases.length}
-        <ReleaseTimeline {releases} search={page.url.search} />
+        <ReleaseTimeline {parkId} {releases} {filtered} search={page.url.search} />
       {:else}
         <div class="rounded-lg border bg-card">{@render empty()}</div>
       {/if}
@@ -154,3 +157,22 @@
     {/if}
   </SupplyResults>
 </div>
+
+<Dialog.Root bind:open={isCreateOpen}>
+  <Dialog.Content class="sm:max-w-md">
+    <Dialog.Header>
+      <Dialog.Title>Создать релиз</Dialog.Title>
+      <Dialog.Description>
+        Укажите версию и название для создания нового релиза устройств парка.
+      </Dialog.Description>
+    </Dialog.Header>
+
+    <ReleaseForm
+      {parkId}
+      onSuccess={() => {
+        isCreateOpen = false;
+        void queryClient.invalidateQueries({ queryKey: ['releases', parkId] });
+      }}
+    />
+  </Dialog.Content>
+</Dialog.Root>
