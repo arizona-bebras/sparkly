@@ -9,19 +9,11 @@ import {
 } from '@bufbuild/protobuf/wkt';
 import {
   BuildService,
-  DeviceSchema,
   DeviceService,
-  IssueSchema,
   IssueService,
   ParkService,
-  ReleaseSchema,
   ReleaseService,
   UserService,
-  type Build,
-  type Device,
-  type Issue,
-  type Release,
-  IssueSeverity,
 } from './gen/backend/proto/service_pb';
 import {
   AnalyticsService,
@@ -29,7 +21,6 @@ import {
   LogSchema,
   LogLevel,
   StackFrameSchema,
-  type AnalyzeDeviceRequest,
   type AnalyzeDeviceResponse,
   type Log,
 } from './gen/analytics/proto/service_pb';
@@ -227,8 +218,16 @@ export interface DeviceBoot {
   resetReason: string;
 }
 
+export interface DeviceCrash {
+  id: string;
+  timestamp: Timestamp;
+  buildId: string;
+  reason: string;
+}
+
 export type AnalyzeDeviceResult = AnalyzeDeviceResponse & {
   boots: DeviceBoot[];
+  crashes: DeviceCrash[];
 };
 
 function generateMockBoots(fromDate: Date, toDate: Date): DeviceBoot[] {
@@ -245,6 +244,24 @@ function generateMockBoots(fromDate: Date, toDate: Date): DeviceBoot[] {
     timestamp: timestampFromDate(new Date(fromTime + duration * b.offsetRatio)),
     buildId: b.buildId,
     resetReason: b.resetReason,
+  }));
+}
+
+function generateMockCrashes(fromDate: Date, toDate: Date): DeviceCrash[] {
+  const fromTime = fromDate.getTime();
+  const duration = toDate.getTime() - fromTime;
+  if (duration <= 0) return [];
+
+  const crashTemplates = [
+    { offsetRatio: 0.43, buildId: 'v1.2.0', reason: 'assertion_failed' },
+    { offsetRatio: 0.85, buildId: 'v1.2.0', reason: 'stack_canary_corrupt' },
+  ];
+
+  return crashTemplates.map(({ offsetRatio, buildId, reason }, index) => ({
+    id: `crash-${index + 1}`,
+    timestamp: timestampFromDate(new Date(fromTime + duration * offsetRatio)),
+    buildId,
+    reason,
   }));
 }
 
@@ -307,6 +324,7 @@ export const client = {
             : now;
           return Object.assign(res, {
             boots: generateMockBoots(fromDate, toDate),
+            crashes: generateMockCrashes(fromDate, toDate),
           });
         };
       }
@@ -320,5 +338,26 @@ export const client = {
   },
 };
 
-export type { Build, Device, Issue, Release, AnalyzeDeviceRequest, AnalyzeDeviceResponse, Log };
-export { IssueSeverity, DeviceSchema, IssueSchema, ReleaseSchema, AnalyticsService, LogLevel };
+export type {
+  Build,
+  Device,
+  DeviceGroup,
+  Issue,
+  Park,
+  Release,
+} from './gen/backend/proto/service_pb';
+export type {
+  AnalyzeDeviceRequest,
+  AnalyzeDeviceResponse,
+  Log,
+} from './gen/analytics/proto/service_pb';
+export {
+  IssueSeverity,
+  BuildSchema,
+  BuildService,
+  DeviceSchema,
+  IssueSchema,
+  ReleaseSchema,
+  ReleaseService,
+} from './gen/backend/proto/service_pb';
+export { AnalyticsService, LogLevel } from './gen/analytics/proto/service_pb';
