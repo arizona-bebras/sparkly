@@ -32,19 +32,19 @@
   <div class="flex flex-col gap-2.5">
     {#if title}
       <div class="flex min-h-8 items-center">
-        <h3 class="text-sm font-semibold leading-tight text-foreground">
+        <h3 class="text-sm leading-tight font-semibold text-foreground">
           {title}
         </h3>
       </div>
     {/if}
 
     <CodeBlock.Root
-      class="dark bg-neutral-950 text-neutral-100 border border-neutral-800 rounded-xl shadow-xs overflow-hidden"
+      class="dark overflow-hidden rounded-xl border border-neutral-800 bg-neutral-950 text-neutral-100 shadow-xs"
     >
       <CodeBlock.Header
-        class="flex items-center justify-between border-b border-neutral-800/80 px-4 py-2 bg-neutral-900/60"
+        class="flex items-center justify-between border-b border-neutral-800/80 bg-neutral-900/60 px-4 py-2"
       >
-        <CodeBlock.Title class="text-xs text-neutral-400 font-mono flex items-center gap-1.5">
+        <CodeBlock.Title class="flex items-center gap-1.5 font-mono text-xs text-neutral-400">
           {#if lang === 'rust'}
             <RustIcon class="size-3.5 text-[#dea584]" />
           {:else if lang === 'c'}
@@ -60,7 +60,7 @@
       <CodeBlock.Content
         lineNumbers
         wrap
-        class="px-5 py-3.5 text-xs font-mono leading-relaxed overflow-hidden text-neutral-200"
+        class="overflow-hidden px-5 py-3.5 font-mono text-xs leading-relaxed text-neutral-200"
       >
         {#each lines.current as line, lineIndex (lineIndex)}
           <CodeBlock.Line code={line} />
@@ -75,7 +75,7 @@
     <div class="flex flex-col items-center">
       <div class="flex h-8 items-center justify-center">
         <div
-          class="flex size-7 shrink-0 items-center justify-center rounded-full font-semibold text-xs shadow-xs ring-4 ring-background z-10 bg-neutral-900 text-white"
+          class="z-10 flex size-7 shrink-0 items-center justify-center rounded-full bg-neutral-900 text-xs font-semibold text-white shadow-xs ring-4 ring-card dark:bg-primary dark:text-primary-foreground"
         >
           {number}
         </div>
@@ -83,13 +83,13 @@
 
       {#if !isLast}
         <div
-          class="w-0 flex-1 border-l-2 border-dashed my-1 border-border"
+          class="my-1 w-0 flex-1 border-l-2 border-dashed border-border"
           aria-hidden="true"
         ></div>
       {/if}
     </div>
 
-    <div class="flex-1 min-w-0 {!isLast ? 'pb-7' : 'pb-2'}">
+    <div class="min-w-0 flex-1 {!isLast ? 'pb-7' : 'pb-2'}">
       {@render content()}
     </div>
   </div>

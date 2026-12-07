@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vp dev",
     "build": "pnpm run check && vp build",
-    "proto-generate": "npx buf generate .. --template proto/buf.gen.yaml --path ../backend/proto/service.proto",
+    "proto-generate": "buf generate .. --template proto/buf.gen.yaml --path ../backend/proto/service.proto --path ../analytics/proto/service.proto",
     "preview": "vp preview",
     "lint": "vp lint --deny-warnings",
     "lint:fix": "vp lint --fix",

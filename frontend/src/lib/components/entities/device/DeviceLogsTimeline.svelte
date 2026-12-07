@@ -3,14 +3,15 @@
   import { ChevronDown } from '@lucide/svelte';
   import * as ChartUI from '$lib/components/ui/chart/index.js';
   import * as Popover from '$lib/components/ui/popover/index.js';
-  import { LogLevel, type Log, type DeviceBoot, type DeviceCrash } from '$proto';
+  import { LogLevel, type Boot, type Crash, type Log } from '$proto';
   import { timestampDate } from '@bufbuild/protobuf/wkt';
   import { cn } from '$lib/utils.js';
+  import { logItemId } from './device-view.js';
 
   interface Props {
     logs?: Log[];
-    boots?: DeviceBoot[];
-    crashes?: DeviceCrash[];
+    boots?: Boot[];
+    crashes?: Crash[];
     class?: string;
     from?: Date;
     to?: Date;
@@ -143,31 +144,34 @@
   }
 
   function toDeviceEvent(
-    event: DeviceBoot | DeviceCrash,
+    id: string,
+    date: Date,
     category: 'boots' | 'crashes',
+    version: string,
     reason: string,
   ): TimelineItem {
-    const label = `${event.buildId} (${reason})`;
+    const label = `${version} (${reason})`;
     return {
-      id: event.id,
-      date: timestampDate(event.timestamp),
+      id,
+      date,
       category,
       label,
       shortLabel: truncate(label, 24),
       color: chartConfig[category].color,
-      deviceEvent: { buildId: event.buildId, reason },
+      deviceEvent: { buildId: version, reason },
     };
   }
 
   const data = $derived<TimelineItem[]>(
     [
       ...logs
-        .filter((l) => l.timestamp != null)
-        .map((l) => {
+        .map((l, index) => ({ l, index }))
+        .filter(({ l }) => l.timestamp != null)
+        .map(({ l, index }) => {
           const cleanMsg = l.message.replace(/\n/g, ' ');
           const style = logStyles.find((entry) => entry.level === l.level) ?? traceLogStyle;
           return {
-            id: l.id,
+            id: logItemId(l, index),
             date: timestampDate(l.timestamp!),
             category: 'logs' as const,
             label: cleanMsg,
@@ -177,11 +181,29 @@
           };
         }),
       ...boots
-        .filter((b) => b.timestamp != null)
-        .map((b) => toDeviceEvent(b, 'boots', b.resetReason)),
+        .map((b, index) => ({ b, index }))
+        .filter(({ b }) => b.receivedAt != null)
+        .map(({ b, index }) =>
+          toDeviceEvent(
+            b.id || `boot-${index}`,
+            timestampDate(b.receivedAt!),
+            'boots',
+            b.firmwareVersion || b.buildId || '—',
+            b.resetReason || '—',
+          ),
+        ),
       ...crashes
-        .filter((crash) => crash.timestamp != null)
-        .map((crash) => toDeviceEvent(crash, 'crashes', crash.reason)),
+        .map((crash, index) => ({ crash, index }))
+        .filter(({ crash }) => crash.receivedAt != null)
+        .map(({ crash, index }) =>
+          toDeviceEvent(
+            `crash-${index}-${crash.receivedAt?.seconds ?? 0n}`,
+            timestampDate(crash.receivedAt!),
+            'crashes',
+            crash.buildId || '—',
+            crash.reason || '—',
+          ),
+        ),
     ].sort((a, b) => a.date.getTime() - b.date.getTime()),
   );
 

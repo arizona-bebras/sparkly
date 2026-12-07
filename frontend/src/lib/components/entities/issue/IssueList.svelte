@@ -1,165 +1,174 @@
 <script lang="ts">
-  import type { DateRange } from 'bits-ui';
-  import { getLocalTimeZone } from '@internationalized/date';
-  import { timestampFromDate } from '@bufbuild/protobuf/wkt';
-  import { client, type Issue, type IssueSeverity } from '$proto';
-  import { createQuery, keepPreviousData, useQueryClient } from '@tanstack/svelte-query';
-  import { CircleAlert, RefreshCw } from '@lucide/svelte';
+  import { goto } from '$app/navigation';
+  import { page } from '$app/state';
+  import { createQuery } from '@tanstack/svelte-query';
+  import { RefreshCw } from '@lucide/svelte';
   import { Button } from '$lib/components/ui/button/index.js';
-  import { Skeleton } from '$lib/components/ui/skeleton/index.js';
   import DataTable from '$lib/components/ui/data-table/data-table.svelte';
-  import { columns } from './columns.js';
+  import FeedbackState from '$lib/components/ui/feedback-state.svelte';
+  import PageHeader from '$lib/components/ui/page-header.svelte';
+  import { Skeleton } from '$lib/components/ui/skeleton/index.js';
+  import { createColumns } from './columns.js';
   import IssueFilters from './IssueFilters.svelte';
+  import { issuesQueryOptions, readIssueView, sortIssues } from './issue-view.js';
 
   let { parkId }: { parkId: string } = $props();
 
-  let selectedStatus = $state<'all' | 'open' | 'resolved'>('all');
-  let selectedSeverities = $state<IssueSeverity[]>([]);
-  let dateRange = $state<DateRange | undefined>(undefined);
-  let searchQuery = $state('');
-
-  const searchParam = $derived.by(() => {
-    const trimmed = searchQuery.trim();
-    return trimmed.length > 0 ? trimmed : undefined;
-  });
-
-  const queryClient = useQueryClient();
+  const pageSize = 10;
+  const columns = createColumns(() => page.url.search);
+  const view = $derived(readIssueView(page.url.searchParams));
+  const severity = $derived(view.severities.length === 1 ? view.severities[0] : undefined);
+  const hasFilters = $derived(Boolean(view.search || view.range || view.severities.length));
 
   const issuesQuery = createQuery(() => ({
-    queryKey: [
-      'issues',
-      parkId,
-      selectedStatus,
-      selectedSeverities,
-      dateRange?.start?.toString(),
-      dateRange?.end?.toString(),
-      searchParam,
-    ],
-    queryFn: async () => {
-      const currentKey = [
-        'issues',
-        parkId,
-        selectedStatus,
-        selectedSeverities,
-        dateRange?.start?.toString(),
-        dateRange?.end?.toString(),
-        searchParam,
-      ];
-      const hasCached = !!queryClient.getQueryData(currentKey);
-
-      const isResolvedParam =
-        selectedStatus === 'open' ? false : selectedStatus === 'resolved' ? true : undefined;
-      const severityParam = selectedSeverities.length === 1 ? selectedSeverities[0] : undefined;
-
-      let fromTime = undefined;
-      let toTime = undefined;
-      if (dateRange?.start) {
-        const startDate = dateRange.start.toDate(getLocalTimeZone());
-        startDate.setHours(0, 0, 0, 0);
-        fromTime = timestampFromDate(startDate);
-
-        const endDate = dateRange.end
-          ? dateRange.end.toDate(getLocalTimeZone())
-          : dateRange.start.toDate(getLocalTimeZone());
-        endDate.setHours(23, 59, 59, 999);
-        toTime = timestampFromDate(endDate);
-      }
-
-      const [response] = await Promise.all([
-        client.issue.getIssues({
-          parkId,
-          isResolved: isResolvedParam,
-          severity: severityParam,
-          fromTime,
-          toTime,
-          title: searchParam,
-        }),
-        !hasCached ? new Promise((resolve) => setTimeout(resolve, 350)) : Promise.resolve(),
-      ]);
-      return response;
-    },
-    placeholderData: keepPreviousData,
-    staleTime: 1000 * 60,
+    ...issuesQueryOptions(parkId, view, severity),
+    placeholderData: (previous, previousQuery) =>
+      previousQuery?.queryKey[1] === parkId ? previous : undefined,
     enabled: !!parkId,
   }));
 
-  const filteredIssues = $derived.by(() => {
-    const all = issuesQuery.data?.issues ?? [];
-
-    if (selectedSeverities.length > 1) {
-      return all.filter((issue: Issue) => selectedSeverities.includes(issue.severity));
-    }
-
-    return all;
+  const issues = $derived.by(() => {
+    const rows = issuesQuery.data?.issues;
+    if (!rows?.length) return [];
+    return sortIssues(
+      view.severities.length > 1
+        ? rows.filter((row) => view.severities.includes(row.severity))
+        : rows,
+      view.sort,
+    );
   });
+
+  const pageIndex = $derived(
+    Math.min(view.pageIndex, Math.max(0, Math.ceil(issues.length / pageSize) - 1)),
+  );
+
+  function updateView(values: Record<string, string | undefined>, resetPage = true) {
+    const next = new URL(page.url);
+    if (resetPage) next.searchParams.delete('page');
+    for (const [key, value] of Object.entries(values)) {
+      if (value) next.searchParams.set(key, value);
+      else next.searchParams.delete(key);
+    }
+    if (next.search !== page.url.search) {
+      void goto(next, { replaceState: true, noScroll: true, keepFocus: true });
+    }
+  }
+
+  function resetFilters() {
+    updateView({ q: undefined, severity: undefined, from: undefined, to: undefined });
+  }
 </script>
 
-{#snippet filterToolbar()}
-  <IssueFilters bind:selectedStatus bind:selectedSeverities bind:dateRange bind:searchQuery />
-{/snippet}
+<div class="flex min-w-0 flex-col gap-5">
+  <PageHeader title="Проблемы" description="Сбои и ошибки устройств в этом парке.">
+    {#snippet actions()}
+      <Button
+        variant="outline"
+        class="cursor-pointer rounded-md max-sm:h-11"
+        disabled={issuesQuery.isFetching}
+        onclick={() => issuesQuery.refetch()}
+      >
+        <RefreshCw class={issuesQuery.isFetching ? 'motion-safe:animate-spin' : ''} />
+        Обновить
+      </Button>
+    {/snippet}
+  </PageHeader>
 
-<div class="flex flex-col gap-4">
-  <div class="flex items-center justify-end">
-    <Button
-      variant="outline"
-      size="sm"
-      class="gap-2"
-      disabled={issuesQuery.isFetching}
-      onclick={() => issuesQuery.refetch()}
-    >
-      <RefreshCw class="size-4 {issuesQuery.isFetching ? 'animate-spin' : ''}" />
-      <span>Обновить</span>
-    </Button>
-  </div>
+  <IssueFilters
+    {view}
+    onStatus={(status) => updateView({ status: status === 'open' ? undefined : status })}
+    onSearch={(q) => updateView({ q: q.trim() || undefined })}
+    onSeverities={(severities) => updateView({ severity: severities.join(',') || undefined })}
+    onRange={(range) => updateView({ from: range?.start?.toString(), to: range?.end?.toString() })}
+    onSort={(sort) => updateView({ sort: sort === 'recent' ? undefined : sort })}
+    onReset={resetFilters}
+  />
 
-  {#if issuesQuery.isPending && !issuesQuery.data}
-    <div class="flex flex-col gap-3">
-      <Skeleton class="h-10 w-64 rounded-md" />
-      <div class="rounded-xl border p-4 flex flex-col gap-3">
-        {#each Array(5) as _, i (i)}
-          <Skeleton class="h-10 w-full" />
-        {/each}
-      </div>
+  {#if issuesQuery.isError && !issuesQuery.data}
+    <div class="rounded-lg border">
+      <FeedbackState
+        title="Не удалось загрузить проблемы"
+        description="Обновите список. Поиск и фильтры сохранятся."
+        error
+      >
+        <Button
+          variant="outline"
+          class="rounded-md"
+          onclick={() => issuesQuery.refetch()}
+          disabled={issuesQuery.isFetching}>Повторить</Button
+        >
+      </FeedbackState>
     </div>
-  {:else if issuesQuery.isError && !issuesQuery.data}
-    <div
-      class="rounded-xl border p-8 flex flex-col items-center justify-center gap-3 text-destructive"
-    >
-      <CircleAlert class="size-8" />
-      <p class="font-medium">Ошибка загрузки данных</p>
-      <p class="text-xs text-muted-foreground">
-        {issuesQuery.error?.message}
-      </p>
-      <Button variant="outline" size="sm" onclick={() => issuesQuery.refetch()}>Повторить</Button>
+  {:else if issuesQuery.isPending}
+    <div class="overflow-hidden rounded-lg border" aria-busy="true" aria-label="Загрузка проблем">
+      <div class="h-10 border-b bg-muted"></div>
+      {#each [0, 1, 2, 3, 4] as row (row)}
+        <div class="flex items-center gap-6 border-b px-3 py-4 last:border-b-0">
+          <Skeleton class="h-4 w-2/5 rounded-sm" />
+          <Skeleton class="h-4 w-1/6 rounded-sm" />
+          <Skeleton class="h-4 w-1/5 rounded-sm" />
+        </div>
+      {/each}
     </div>
   {:else}
-    <div class="relative">
+    {#if issuesQuery.isError}
+      <p class="rounded-md border border-warning/35 bg-warning/5 p-3 text-sm" role="alert">
+        Не удалось обновить список. Показаны последние загруженные данные.
+      </p>
+    {/if}
+    <div class="relative" aria-busy={issuesQuery.isPlaceholderData}>
       {#if issuesQuery.isPlaceholderData}
         <div
-          class="absolute inset-0 z-10 flex items-center justify-center rounded-lg bg-background/40 backdrop-blur-[1px] transition-all duration-200"
+          class="pointer-events-none absolute inset-x-0 top-0 z-10 flex justify-center"
+          role="status"
         >
-          <div
-            class="flex items-center gap-2 rounded-full border bg-background/95 px-3 py-1.5 text-xs font-medium text-foreground shadow-sm"
+          <span class="rounded-b-md border border-t-0 bg-background px-3 py-1 text-sm"
+            >Применяем фильтры…</span
           >
-            <RefreshCw class="size-3.5 animate-spin text-primary" />
-            <span>Загрузка проблем...</span>
-          </div>
         </div>
       {/if}
-      <div
-        class="transition-opacity duration-200 {issuesQuery.isPlaceholderData
-          ? 'opacity-60 pointer-events-none'
-          : 'opacity-100'}"
-      >
+      <div inert={issuesQuery.isPlaceholderData} class:opacity-60={issuesQuery.isPlaceholderData}>
         <DataTable
-          data={filteredIssues}
+          data={issues}
           {columns}
-          searchColumn=""
-          searchPlaceholder="Поиск по проблемам..."
-          emptyMessage="Проблемы не найдены."
-          bind:searchValue={searchQuery}
-          toolbar={filterToolbar}
-        />
+          showSearch={false}
+          pageControl={{
+            pageIndex,
+            pageSize,
+            onChange: (index) => updateView({ page: index ? String(index + 1) : undefined }, false),
+          }}
+        >
+          {#snippet empty()}
+            {#if hasFilters}
+              <FeedbackState
+                title="Ничего не найдено"
+                description="Измените запрос или сбросьте фильтры."
+              >
+                <Button variant="outline" class="rounded-md" onclick={resetFilters}
+                  >Сбросить фильтры</Button
+                >
+              </FeedbackState>
+            {:else if view.status !== 'all'}
+              <FeedbackState
+                title={view.status === 'open' ? 'Открытых проблем нет' : 'Решённых проблем нет'}
+                description="Перейдите к полному списку, чтобы проверить остальные статусы."
+              >
+                <Button
+                  variant="outline"
+                  class="rounded-md"
+                  onclick={() => updateView({ status: 'all' })}
+                >
+                  Все проблемы
+                </Button>
+              </FeedbackState>
+            {:else}
+              <FeedbackState
+                title="Проблем пока нет"
+                description="В этом парке ещё не зарегистрировано ни одной проблемы."
+              />
+            {/if}
+          {/snippet}
+        </DataTable>
       </div>
     </div>
   {/if}

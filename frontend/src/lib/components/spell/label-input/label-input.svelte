@@ -2,30 +2,30 @@
   import { type VariantProps, tv } from 'tailwind-variants';
 
   export const labelInputVariants = tv({
-    base: 'peer text-primary block h-10 w-full rounded-lg border px-3.5 text-sm shadow-xs transition-[color,box-shadow,border-color] outline-none autofill:shadow-[inset_0_0_0px_1000px_var(--color-background)] focus:ring-[2px] disabled:cursor-not-allowed disabled:opacity-50 dark:border-neutral-700/75 dark:bg-neutral-950',
+    base: 'peer text-foreground block h-10 w-full rounded-lg border border-input bg-transparent px-3.5 text-sm shadow-xs transition-[color,box-shadow,border-color] outline-none autofill:shadow-[inset_0_0_0px_1000px_var(--background)] focus:ring-[2px] disabled:cursor-not-allowed disabled:opacity-50',
     variants: {
       ringColor: {
-        muted: 'border-input bg-background focus:ring-muted!',
-        primary: 'border-input bg-background focus:ring-primary',
-        secondary: 'border-input bg-background focus:ring-secondary',
-        destructive: 'border-input bg-background focus:ring-destructive',
-        red: 'border-input bg-background focus:ring-red-600',
-        blue: 'border-input bg-background focus:ring-blue-600',
-        green: 'border-input bg-background focus:ring-green-600',
-        yellow: 'border-input bg-background focus:ring-yellow-600',
-        purple: 'border-input bg-background focus:ring-purple-600',
-        pink: 'border-input bg-background focus:ring-pink-600',
-        orange: 'border-input bg-background focus:ring-orange-600',
-        cyan: 'border-input bg-background focus:ring-cyan-600',
-        indigo: 'border-input bg-background focus:ring-indigo-600',
-        violet: 'border-input bg-background focus:ring-violet-600',
-        rose: 'border-input bg-background focus:ring-rose-600',
-        amber: 'border-input bg-background focus:ring-amber-600',
-        lime: 'border-input bg-background focus:ring-lime-600',
-        emerald: 'border-input bg-background focus:ring-emerald-600',
-        sky: 'border-input bg-background focus:ring-sky-600',
-        slate: 'border-input bg-background focus:ring-slate-600',
-        fuchsia: 'border-input bg-background focus:ring-fuchsia-600',
+        muted: 'focus:ring-ring/40',
+        primary: 'focus:ring-primary',
+        secondary: 'focus:ring-secondary',
+        destructive: 'focus:ring-destructive',
+        red: 'focus:ring-red-600',
+        blue: 'focus:ring-blue-600',
+        green: 'focus:ring-green-600',
+        yellow: 'focus:ring-yellow-600',
+        purple: 'focus:ring-purple-600',
+        pink: 'focus:ring-pink-600',
+        orange: 'focus:ring-orange-600',
+        cyan: 'focus:ring-cyan-600',
+        indigo: 'focus:ring-indigo-600',
+        violet: 'focus:ring-violet-600',
+        rose: 'focus:ring-rose-600',
+        amber: 'focus:ring-amber-600',
+        lime: 'focus:ring-lime-600',
+        emerald: 'focus:ring-emerald-600',
+        sky: 'focus:ring-sky-600',
+        slate: 'focus:ring-slate-600',
+        fuchsia: 'focus:ring-fuchsia-600',
       },
       hasPasswordToggle: {
         true: 'pr-9',
@@ -100,7 +100,7 @@
   />
 
   <label
-    class="bg-background text-muted-foreground pointer-events-none absolute inset-y-0 left-1.75 my-auto block h-fit origin-top-left -translate-y-[19px] scale-[.8] px-2 text-sm whitespace-nowrap transition-transform duration-200 will-change-transform peer-placeholder-shown:translate-y-0 peer-placeholder-shown:scale-100 peer-focus:-translate-y-[19px] peer-focus:scale-[.8] dark:bg-neutral-950"
+    class="bg-background in-data-[slot=card]:bg-card in-data-[slot=dialog-content]:bg-popover in-data-[slot=popover-content]:bg-popover text-muted-foreground pointer-events-none absolute inset-y-0 left-1.75 my-auto block h-fit origin-top-left -translate-y-[19px] scale-[.8] rounded-sm px-2 text-sm whitespace-nowrap transition-transform duration-200 will-change-transform peer-placeholder-shown:translate-y-0 peer-placeholder-shown:scale-100 peer-focus:-translate-y-[19px] peer-focus:scale-[.8]"
     for={id}
   >
     {label}
