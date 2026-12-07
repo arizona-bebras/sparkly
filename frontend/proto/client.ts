@@ -7,14 +7,8 @@ import {
   ParkService,
   ReleaseService,
   UserService,
-  type Build,
-  type Device,
-  type DeviceGroup,
-  type Issue,
-  type Release,
-  IssueSeverity,
 } from './gen/backend/proto/service_pb';
-import { AnalyticsService, LogLevel } from './gen/analytics/proto/service_pb';
+import { AnalyticsService } from './gen/analytics/proto/service_pb';
 
 const transport = createConnectTransport({ baseUrl: '/' });
 
@@ -28,7 +22,7 @@ export const client = {
   analytics: createClient(AnalyticsService, transport),
 };
 
-export type { Build, Device, DeviceGroup, Issue, Release };
+export type { Build, Device, DeviceGroup, Issue, Release } from './gen/backend/proto/service_pb';
 export type {
   AnalyzeDeviceResponse,
   Boot,
@@ -36,4 +30,10 @@ export type {
   Log,
   StackFrame,
 } from './gen/analytics/proto/service_pb';
-export { IssueSeverity, DeviceSchema, IssueSchema, ReleaseSchema, LogLevel };
+export {
+  IssueSeverity,
+  DeviceSchema,
+  IssueSchema,
+  ReleaseSchema,
+} from './gen/backend/proto/service_pb';
+export { LogLevel } from './gen/analytics/proto/service_pb';
