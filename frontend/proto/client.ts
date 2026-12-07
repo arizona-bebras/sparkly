@@ -9,19 +9,11 @@ import {
 } from '@bufbuild/protobuf/wkt';
 import {
   BuildService,
-  DeviceSchema,
   DeviceService,
-  IssueSchema,
   IssueService,
   ParkService,
-  ReleaseSchema,
   ReleaseService,
   UserService,
-  type Build,
-  type Device,
-  type Issue,
-  type Release,
-  IssueSeverity,
 } from './gen/backend/proto/service_pb';
 import {
   AnalyticsService,
@@ -29,7 +21,6 @@ import {
   LogSchema,
   LogLevel,
   StackFrameSchema,
-  type AnalyzeDeviceRequest,
   type AnalyzeDeviceResponse,
   type Log,
 } from './gen/analytics/proto/service_pb';
@@ -354,10 +345,12 @@ export type {
   Issue,
   Park,
   Release,
+} from './gen/backend/proto/service_pb';
+export type {
   AnalyzeDeviceRequest,
   AnalyzeDeviceResponse,
   Log,
-};
+} from './gen/analytics/proto/service_pb';
 export {
   IssueSeverity,
   BuildSchema,
@@ -366,6 +359,5 @@ export {
   IssueSchema,
   ReleaseSchema,
   ReleaseService,
-  AnalyticsService,
-  LogLevel,
-};
+} from './gen/backend/proto/service_pb';
+export { AnalyticsService, LogLevel } from './gen/analytics/proto/service_pb';
