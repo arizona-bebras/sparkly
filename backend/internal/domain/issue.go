@@ -17,6 +17,23 @@ const (
 	IssueSeverityCritical
 )
 
+func (s IssueSeverity) ToString() string {
+	switch s {
+	case IssueSeverityInfo:
+		return "undefined"
+	case IssueSeverityLow:
+		return "low"
+	case IssueSeverityMedium:
+		return "medium"
+	case IssueSeverityHigh:
+		return "high"
+	case IssueSeverityCritical:
+		return "critical"
+	}
+
+	return "indefined"
+}
+
 func SeverityFromString(s string) IssueSeverity {
 	switch s {
 	case "INFO", "info":
@@ -24,11 +41,11 @@ func SeverityFromString(s string) IssueSeverity {
 	case "LOW", "low":
 		return IssueSeverityLow
 	case "MEDIUM", "medium":
-		return IssueSeverityInfo
+		return IssueSeverityMedium
 	case "HIGH", "high":
-		return IssueSeverityInfo
+		return IssueSeverityHigh
 	case "CRITICAL", "critical":
-		return IssueSeverityInfo
+		return IssueSeverityCritical
 	}
 
 	return IssueSeverityUndefined

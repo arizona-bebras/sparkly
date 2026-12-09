@@ -27,12 +27,12 @@ func NewIssuesRepo(db *gorm.DB) *IssuesRepo {
 
 func (r *IssuesRepo) CreateIssue(сtx context.Context, params domain.CreateIssueParams) (domain.Issue, error) {
 	issue := models.Issue{
-		ID: params.ID,
-		ParkID: params.ParkID,
-		Title: params.Message,
+		ID:       params.ID,
+		ParkID:   params.ParkID,
+		Title:    params.Message,
 		Severity: models.SeverityFromDomain(params.Severity),
-		FirstAt: params.ReceivedAt,
-		LastAt: params.ReceivedAt,
+		FirstAt:  params.ReceivedAt,
+		LastAt:   params.ReceivedAt,
 	}
 	if err := r.db.Create(&issue).Error; err != nil {
 		return domain.Issue{}, fmt.Errorf("failed to create issue in db: %w", err)
@@ -61,7 +61,7 @@ func (r *IssuesRepo) GetIssues(ctx context.Context, filters domain.IssueFilters,
 	if filters.Severity == nil {
 		severity = nil
 	} else {
-		tmpS := models.IssueSeverity(*filters.Severity)
+		tmpS := models.IssueSeverity(filters.Severity.ToString())
 		severity = &tmpS
 	}
 	strictFilters := &struct {

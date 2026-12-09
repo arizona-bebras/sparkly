@@ -20,7 +20,7 @@ type IssueService interface {
 }
 
 type IssuesConsumer struct {
-	ch *amqp.Channel
+	ch      *amqp.Channel
 	service IssueService
 }
 
@@ -28,13 +28,13 @@ func NewIssuesConsumer(broker *rmqconn.MessageBroker, service IssueService, qNam
 	if service == nil {
 		return nil, fmt.Errorf("issue service cannot be nil")
 	}
-	
+
 	if _, err := broker.Chan.QueueDeclare(qName, true, false, false, false, nil); err != nil {
 		return nil, fmt.Errorf("failed to declare %s queue: %w", qName, err)
 	}
 
 	return &IssuesConsumer{
-		ch: broker.Chan,
+		ch:      broker.Chan,
 		service: service,
 	}, nil
 }
@@ -53,19 +53,19 @@ func (c *IssuesConsumer) processMessage(ctx context.Context, rawMsg amqp.Deliver
 
 	issueID, err := uuid.Parse(msg.ID)
 	if err != nil {
-		return fmt.Errorf("failed to parse issue uuid: %w")
+		return fmt.Errorf("failed to parse issue uuid: %w", err)
 	}
 
 	parkID, err := uuid.Parse(msg.ParkID)
 	if err != nil {
-		return fmt.Errorf("failed to parse issue uuid: %w")
+		return fmt.Errorf("failed to parse issue uuid: %w", err)
 	}
-	
+
 	_, err = c.service.CreateIssue(ctx, domain.CreateIssueParams{
-		ID: issueID,
-		ParkID: parkID,
-		Message: msg.Message,
-		Severity: domain.SeverityFromString(msg.Severity),
+		ID:         issueID,
+		ParkID:     parkID,
+		Message:    msg.Message,
+		Severity:   domain.SeverityFromString(msg.Severity),
 		ReceivedAt: msg.ReceivedAt,
 	})
 	if err != nil {
@@ -80,7 +80,7 @@ func (c *IssuesConsumer) handleDelivery(ctx context.Context, msg amqp.Delivery) 
 		if nackErr := msg.Nack(false, false); nackErr != nil {
 			log.Printf("issues queue error: failed to nack message: %v", nackErr)
 		}
-		
+
 		if errors.Is(err, domain.ErrInvalidBrokerMsg) {
 			log.Printf("issues queue error: invalid message format")
 			return nil
@@ -97,14 +97,14 @@ func (c *IssuesConsumer) handleDelivery(ctx context.Context, msg amqp.Delivery) 
 	if ackErr := msg.Ack(false); ackErr != nil {
 		log.Printf("issues queue error:failed to ack message: %v", ackErr)
 	}
-	
+
 	return nil
 }
 
 func (c *IssuesConsumer) consumeLoop(ctx context.Context, msgs <-chan amqp.Delivery) {
 	for {
 		select {
-		case <- ctx.Done():
+		case <-ctx.Done():
 			if c.ch != nil {
 				c.ch.Close()
 			}
@@ -115,13 +115,13 @@ func (c *IssuesConsumer) consumeLoop(ctx context.Context, msgs <-chan amqp.Deliv
 			}
 			if err := c.processMessage(ctx, msg); err != nil {
 				select {
-				case <- ctx.Done():
+				case <-ctx.Done():
 					if c.ch != nil {
 						c.ch.Close()
 					}
 					return
 				default:
-					log.Printf("issue queue error: %w", err)
+					log.Printf("issue queue error: %v", err)
 				}
 			}
 		}

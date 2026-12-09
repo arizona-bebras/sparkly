@@ -6,7 +6,7 @@ import (
 	"fmt"
 
 	"sparkly/backend/internal/rmqconn"
-	
+
 	"github.com/google/uuid"
 	amqp "github.com/rabbitmq/amqp091-go"
 )

@@ -119,7 +119,6 @@ func main() {
 	parkHandler := handlers.NewParkHandler(parkService, groupsService)
 	backendv1connect.RegisterParkServiceHandler(server, parkHandler)
 
-	
 	issuesRepo := repos.NewIssuesRepo(db)
 	issueService := services.NewIssueService(issuesRepo)
 	issuesHandler := handlers.NewIssuesHandler(issueService)
@@ -131,7 +130,7 @@ func main() {
 	}
 
 	issuesConsumer.Listen(ctx, "issues")
-	
+
 	groupMembershipQueue, err := qproducers.NewDeviceGroupsQueueProducer(broker)
 	if err != nil {
 		log.Fatalf("failed to init group_membership queue in broker: %v", err)

@@ -8,7 +8,7 @@ import (
 
 type MessageBroker struct {
 	Conn *amqp.Connection
-	Chan   *amqp.Channel
+	Chan *amqp.Channel
 }
 
 func NewMessageBroker(url string) (*MessageBroker, error) {
@@ -29,7 +29,7 @@ func NewMessageBroker(url string) (*MessageBroker, error) {
 
 	return &MessageBroker{
 		Conn: conn,
-		Chan:   ch,
+		Chan: ch,
 	}, nil
 }
 
