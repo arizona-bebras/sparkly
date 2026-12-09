@@ -1,4 +1,4 @@
-package msgq_consumers
+package qconsumers
 
 import (
 	"bytes"
@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"log"
 	"time"
-	
+
 	"sparkly/analytics/internal/domain"
 	"sparkly/analytics/internal/rmqconn"
 

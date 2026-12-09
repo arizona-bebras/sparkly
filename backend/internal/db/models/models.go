@@ -17,6 +17,23 @@ const (
 	IssueSeverityCritical IssueSeverity = "critical"
 )
 
+func SeverityFromDomain(domainSeverity domain.IssueSeverity) IssueSeverity {
+	switch domainSeverity {
+	case domain.IssueSeverityInfo:
+		return IssueSeverityInfo
+	case domain.IssueSeverityLow:
+		return IssueSeverityLow
+	case domain.IssueSeverityMedium:
+		return IssueSeverityMedium
+	case domain.IssueSeverityHigh:
+		return IssueSeverityHigh
+	case domain.IssueSeverityCritical:
+		return IssueSeverityCritical
+	}
+
+	return IssueSeverityInfo // TODO: add unspecified severity to enum
+}
+
 type User struct {
 	ID            uuid.UUID      `gorm:"type:uuid;primaryKey"`
 	Email         string         `gorm:"uniqueIndex;not null"`
@@ -180,7 +197,7 @@ func (i *Issue) ToDomain() domain.Issue {
 		ParkID:      i.ParkID,
 		Title:       i.Title,
 		Description: i.Description,
-		Severity:    domain.IssueSeverity(i.Severity),
+		Severity:    domain.SeverityFromString(string(i.Severity)),
 		IsResolved:  i.IsResolved,
 		ResolvedAt:  i.ResolvedAt,
 		FirstAt:     i.FirstAt,

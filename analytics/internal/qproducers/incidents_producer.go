@@ -1,4 +1,4 @@
-package msgq_producers
+package qproducers
 
 import (
 	"context"
@@ -9,22 +9,22 @@ import (
 	"sparkly/analytics/internal/rmqconn"
 )
 
-type IncidentsProducer struct {
+type IssuesProducer struct {
 	ch    *amqp.Channel
 	queue string
 }
 
-func NewIncidensProducer(broker *rmqconn.MessageBroker, qName string) (*IncidentsProducer, error) {
+func NewIssuesProducer(broker *rmqconn.MessageBroker, qName string) (*IssuesProducer, error) {
 	if _, err := broker.Chan.QueueDeclare(qName, true, false, false, false, nil); err != nil {
 		return nil, fmt.Errorf("failed to declare %s queue: %w", qName, err)
 	}
-	return &IncidentsProducer{
+	return &IssuesProducer{
 		ch:    broker.Chan,
 		queue: qName,
 	}, nil
 }
 
-func (p *IncidentsProducer) Send(ctx context.Context, msg IncidentMsg) error {
+func (p *IssuesProducer) Send(ctx context.Context, msg IssueMsg) error {
 	binMsg, err := json.Marshal(msg)
 	if err != nil {
 		return fmt.Errorf("failed to encode incident message: %w", err)

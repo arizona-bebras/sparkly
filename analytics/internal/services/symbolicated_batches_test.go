@@ -9,7 +9,7 @@ import (
 	"github.com/google/uuid"
 
 	"sparkly/analytics/internal/domain"
-	"sparkly/analytics/internal/msgq_producers"
+	"sparkly/analytics/internal/qproducers"
 )
 
 func TestExtractLogIncidents(t *testing.T) {
@@ -123,10 +123,10 @@ func (r incidentsRepoStub) StoreIncidents(context.Context, []domain.Incident) er
 }
 
 type incidentQueueRecorder struct {
-	sent []msgq_producers.IncidentMsg
+	sent []qproducers.IssueMsg
 }
 
-func (r *incidentQueueRecorder) Send(_ context.Context, msg msgq_producers.IncidentMsg) error {
+func (r *incidentQueueRecorder) Send(_ context.Context, msg qproducers.IssueMsg) error {
 	r.sent = append(r.sent, msg)
 	return nil
 }

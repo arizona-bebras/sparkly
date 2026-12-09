@@ -22,8 +22,10 @@ import (
 	"sparkly/backend/internal/handlers"
 	"sparkly/backend/internal/infrastructure/stepca"
 	"sparkly/backend/internal/interceptors"
-	"sparkly/backend/internal/msgq"
+	"sparkly/backend/internal/qconsumers"
+	"sparkly/backend/internal/qproducers"
 	"sparkly/backend/internal/repos"
+	"sparkly/backend/internal/rmqconn"
 	"sparkly/backend/internal/services"
 	"sparkly/backend/proto/v1/backendv1connect"
 )
@@ -44,7 +46,7 @@ func main() {
 		log.Fatalf("db init failed: %v", err)
 	}
 
-	broker, err := msgq.NewMessageBroker(os.Getenv("RABBITMQ_URL"))
+	broker, err := rmqconn.NewMessageBroker(os.Getenv("RABBITMQ_URL"))
 	if err != nil {
 		log.Fatalf("failed to init rabbitmq broker: %v", err)
 	}
@@ -65,9 +67,9 @@ func main() {
 	})
 
 	ctx := context.Background()
-	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	fsctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
-	_, err = rustfsClient.CreateBucket(ctx, &s3.CreateBucketInput{
+	_, err = rustfsClient.CreateBucket(fsctx, &s3.CreateBucketInput{
 		Bucket: aws.String(domain.ELF_OBJECTS_BUCKET_NAME),
 	})
 
@@ -117,12 +119,20 @@ func main() {
 	parkHandler := handlers.NewParkHandler(parkService, groupsService)
 	backendv1connect.RegisterParkServiceHandler(server, parkHandler)
 
+	
 	issuesRepo := repos.NewIssuesRepo(db)
 	issueService := services.NewIssueService(issuesRepo)
 	issuesHandler := handlers.NewIssuesHandler(issueService)
 	backendv1connect.RegisterIssueServiceHandler(server, issuesHandler)
 
-	groupMembershipQueue, err := msgq.NewDeviceGroupsQueueProducer(broker)
+	issuesConsumer, err := qconsumers.NewIssuesConsumer(broker, issueService, "issues")
+	if err != nil {
+		log.Fatalf("failed to init issues consumer")
+	}
+
+	issuesConsumer.Listen(ctx, "issues")
+	
+	groupMembershipQueue, err := qproducers.NewDeviceGroupsQueueProducer(broker)
 	if err != nil {
 		log.Fatalf("failed to init group_membership queue in broker: %v", err)
 	}

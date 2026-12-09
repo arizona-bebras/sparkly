@@ -8,7 +8,7 @@ import (
 
 	"github.com/google/uuid"
 	"sparkly/backend/internal/domain"
-	"sparkly/backend/internal/msgq"
+	"sparkly/backend/internal/qproducers"
 )
 
 type DevicesRepo interface {
@@ -19,7 +19,7 @@ type DevicesRepo interface {
 }
 
 type DeviceGroupsQueue interface {
-	SendMsg(ctx context.Context, msg msgq.GroupMembershipMsg) error
+	SendMsg(ctx context.Context, msg qproducers.GroupMembershipMsg) error
 }
 
 type DeviceCertificateIssuer interface {
@@ -88,7 +88,7 @@ func (s *DeviceService) RegDevice(ctx context.Context, parkToken, csrPEM string)
 			groupIDs = append(groupIDs, g.ID.String())
 		}
 
-		if err = s.groupsQueue.SendMsg(ctx, msgq.GroupMembershipMsg{
+		if err = s.groupsQueue.SendMsg(ctx, qproducers.GroupMembershipMsg{
 			DeviceID: registeredDevice.ID.String(),
 			Version:  time.Now().UTC().Format(time.RFC3339Nano),
 			GroupIDs: groupIDs,

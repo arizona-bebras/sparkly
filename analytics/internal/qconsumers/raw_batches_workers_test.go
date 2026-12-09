@@ -1,13 +1,14 @@
-package msgq_consumers
+package qconsumers
 
 import (
 	"context"
 	"testing"
 	"time"
 
-	"github.com/google/uuid"
 	"sparkly/analytics/internal/domain"
 	"sparkly/analytics/internal/services"
+
+	"github.com/google/uuid"
 )
 
 func TestRawWorkersRejectInvalidCount(t *testing.T) {

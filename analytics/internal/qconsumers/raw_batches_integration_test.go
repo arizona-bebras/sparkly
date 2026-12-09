@@ -1,4 +1,4 @@
-package msgq_consumers
+package qconsumers
 
 import (
 	"context"
@@ -7,11 +7,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/google/uuid"
 	"sparkly/analytics/internal/db"
 	"sparkly/analytics/internal/domain"
 	"sparkly/analytics/internal/repos"
 	"sparkly/analytics/internal/services"
+
+	"github.com/google/uuid"
 )
 
 func TestRawConsumerRabbitMQClickHouse(t *testing.T) {

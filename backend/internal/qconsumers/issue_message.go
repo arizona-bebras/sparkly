@@ -1,10 +1,10 @@
-package msgq_producers
+package qconsumers
 
 import (
 	"time"
 )
 
-type IncidentMsg struct {
+type IssueMsg struct {
 	ID         string    `json:"id"`
 	ParkID     string    `json:"park_id"`
 	Message    string    `json:"message"`

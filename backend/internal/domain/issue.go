@@ -6,15 +6,33 @@ import (
 	"github.com/google/uuid"
 )
 
-type IssueSeverity string
+type IssueSeverity int
 
 const (
-	IssueSeverityInfo     IssueSeverity = "info"
-	IssueSeverityLow      IssueSeverity = "low"
-	IssueSeverityMedium   IssueSeverity = "medium"
-	IssueSeverityHigh     IssueSeverity = "high"
-	IssueSeverityCritical IssueSeverity = "critical"
+	IssueSeverityUndefined IssueSeverity = iota
+	IssueSeverityInfo
+	IssueSeverityLow
+	IssueSeverityMedium
+	IssueSeverityHigh
+	IssueSeverityCritical
 )
+
+func SeverityFromString(s string) IssueSeverity {
+	switch s {
+	case "INFO", "info":
+		return IssueSeverityInfo
+	case "LOW", "low":
+		return IssueSeverityLow
+	case "MEDIUM", "medium":
+		return IssueSeverityInfo
+	case "HIGH", "high":
+		return IssueSeverityInfo
+	case "CRITICAL", "critical":
+		return IssueSeverityInfo
+	}
+
+	return IssueSeverityUndefined
+}
 
 type Issue struct {
 	ID          uuid.UUID
@@ -26,6 +44,14 @@ type Issue struct {
 	ResolvedAt  time.Time
 	FirstAt     time.Time
 	LastAt      time.Time
+}
+
+type CreateIssueParams struct {
+	ID         uuid.UUID
+	ParkID     uuid.UUID
+	Message    string
+	Severity   IssueSeverity
+	ReceivedAt time.Time
 }
 
 type UpdateIssueParams struct {

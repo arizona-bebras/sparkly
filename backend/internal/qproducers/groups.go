@@ -1,10 +1,12 @@
-package msgq
+package qproducers
 
 import (
 	"context"
 	"encoding/json"
 	"fmt"
 
+	"sparkly/backend/internal/rmqconn"
+	
 	"github.com/google/uuid"
 	amqp "github.com/rabbitmq/amqp091-go"
 )
@@ -14,16 +16,16 @@ type DeviceGroupsQueueProducer struct {
 	ch        *amqp.Channel
 }
 
-func NewDeviceGroupsQueueProducer(broker *MessageBroker) (*DeviceGroupsQueueProducer, error) {
+func NewDeviceGroupsQueueProducer(broker *rmqconn.MessageBroker) (*DeviceGroupsQueueProducer, error) {
 	qName := "group_membership"
-	_, err := broker.ch.QueueDeclare(qName, true, false, false, false, nil)
+	_, err := broker.Chan.QueueDeclare(qName, true, false, false, false, nil)
 	if err != nil {
 		return nil, fmt.Errorf("failed to declare group_membership queue: %w", err)
 	}
 
 	return &DeviceGroupsQueueProducer{
 		queueName: qName,
-		ch:        broker.ch,
+		ch:        broker.Chan,
 	}, nil
 }
 

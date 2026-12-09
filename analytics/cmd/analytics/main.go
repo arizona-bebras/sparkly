@@ -19,9 +19,9 @@ import (
 	"sparkly/analytics/internal/config"
 	"sparkly/analytics/internal/db"
 	"sparkly/analytics/internal/handlers"
-	"sparkly/analytics/internal/msgq_consumers"
-	"sparkly/analytics/internal/msgq_producers"
 	"sparkly/analytics/internal/parcel"
+	"sparkly/analytics/internal/qconsumers"
+	"sparkly/analytics/internal/qproducers"
 	"sparkly/analytics/internal/repos"
 	"sparkly/analytics/internal/rmqconn"
 	"sparkly/analytics/internal/services"
@@ -62,20 +62,20 @@ func run() error {
 	}
 	defer broker.Close()
 
-	ingestPublisher, err := msgq_consumers.NewIngestPublisher(broker)
+	ingestPublisher, err := qconsumers.NewIngestPublisher(broker)
 	if err != nil {
 		return fmt.Errorf("failed to init ingest publisher: %w", err)
 	}
 
 	ingestService := services.NewIngestService(parcel.Codec{}, ingestPublisher)
 	rawPersistence := services.NewRawBatchPersistence(repos.NewRawBatchesRepo(conn))
-	rawConsumer, err := msgq_consumers.NewRawBatchesWorkers(broker, rawPersistence, cfg.RawPersistenceWorkers)
+	rawConsumer, err := qconsumers.NewRawBatchesWorkers(broker, rawPersistence, cfg.RawPersistenceWorkers)
 	if err != nil {
 		return fmt.Errorf("failed to init raw persistence consumer: %w", err)
 	}
 	defer rawConsumer.Close()
 
-	incidentsNotificationsProducer, err := msgq_producers.NewIncidensProducer(broker, "incidents")
+	incidentsNotificationsProducer, err := qproducers.NewIssuesProducer(broker, "issues")
 	if err != nil {
 		return fmt.Errorf("failed to init incidents producer: %w", err)
 	}
@@ -85,7 +85,7 @@ func run() error {
 		repos.NewIncidentsRepo(conn),
 		incidentsNotificationsProducer,
 	)
-	resultsConsumer, err := msgq_consumers.NewSymbolicatedResultsConsumer(broker, symbolicatedBatchesService)
+	resultsConsumer, err := qconsumers.NewSymbolicatedResultsConsumer(broker, symbolicatedBatchesService)
 	if err != nil {
 		return fmt.Errorf("failed to init symbolication results consumer: %w", err)
 	}
@@ -93,7 +93,7 @@ func run() error {
 
 	groupMembershipRepo := repos.NewGroupMembershipRepo(conn)
 	groupMembershipService := services.NewGroupMembershipService(groupMembershipRepo)
-	deviceGroupsConsumer, err := msgq_consumers.NewDeviceGroupsQueueConsumer(broker, groupMembershipService)
+	deviceGroupsConsumer, err := qconsumers.NewDeviceGroupsQueueConsumer(broker, groupMembershipService)
 	if err != nil {
 		return fmt.Errorf("failed to init group_membership consumer: %w", err)
 	}

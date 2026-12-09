@@ -25,6 +25,22 @@ func NewIssuesRepo(db *gorm.DB) *IssuesRepo {
 	}
 }
 
+func (r *IssuesRepo) CreateIssue(сtx context.Context, params domain.CreateIssueParams) (domain.Issue, error) {
+	issue := models.Issue{
+		ID: params.ID,
+		ParkID: params.ParkID,
+		Title: params.Message,
+		Severity: models.SeverityFromDomain(params.Severity),
+		FirstAt: params.ReceivedAt,
+		LastAt: params.ReceivedAt,
+	}
+	if err := r.db.Create(&issue).Error; err != nil {
+		return domain.Issue{}, fmt.Errorf("failed to create issue in db: %w", err)
+	}
+
+	return issue.ToDomain(), nil
+}
+
 func (r *IssuesRepo) GetIssueByID(ctx context.Context, issueID, userID uuid.UUID) (domain.Issue, error) {
 	issue := models.Issue{
 		ID: issueID,

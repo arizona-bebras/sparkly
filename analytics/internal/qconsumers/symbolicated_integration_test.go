@@ -1,4 +1,4 @@
-package msgq_consumers
+package qconsumers
 
 import (
 	"context"
@@ -14,7 +14,7 @@ import (
 
 	"sparkly/analytics/internal/db"
 	"sparkly/analytics/internal/domain"
-	"sparkly/analytics/internal/msgq_producers"
+	"sparkly/analytics/internal/qproducers"
 	"sparkly/analytics/internal/repos"
 	"sparkly/analytics/internal/services"
 )
@@ -69,7 +69,7 @@ func TestSymbolicationResultsRabbitMQClickHouse(t *testing.T) {
 	successes := make(chan struct{}, 2)
 	broker := fixture.broker
 	incidentsQueue := fixture.results + "-incidents"
-	incidentsNotificationsProducer, err := msgq_producers.NewIncidensProducer(broker, incidentsQueue)
+	incidentsNotificationsProducer, err := qproducers.NewIssuesProducer(broker, incidentsQueue)
 	if err != nil {
 		t.Fatalf("failed to init incidents producer: %v", err)
 	}
@@ -182,7 +182,7 @@ func TestSymbolicationResultsRabbitMQClickHouse(t *testing.T) {
 		if err != nil || !ok {
 			t.Fatalf("get incident notification: ok=%v err=%v", ok, err)
 		}
-		var notification msgq_producers.IncidentMsg
+		var notification qproducers.IssueMsg
 		if err := json.Unmarshal(msg.Body, &notification); err != nil {
 			t.Fatal(err)
 		}

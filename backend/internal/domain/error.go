@@ -36,4 +36,7 @@ var (
 
 	ErrIssueNotFound        = errors.New("issue with this ID doesnt exists")
 	ErrIssueAlreadyResolved = errors.New("this issue already resolved")
+
+	ErrInvalidBrokerMsg          = errors.New("invalid message")
+	ErrWrongBrokerMsgContentType = errors.New("wrong message content type")
 )

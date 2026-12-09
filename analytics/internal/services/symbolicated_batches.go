@@ -8,7 +8,7 @@ import (
 	"github.com/google/uuid"
 
 	"sparkly/analytics/internal/domain"
-	msgq "sparkly/analytics/internal/msgq_producers"
+	msgq "sparkly/analytics/internal/qproducers"
 )
 
 type SymbolicatedBatchesRepo interface {
@@ -16,7 +16,7 @@ type SymbolicatedBatchesRepo interface {
 }
 
 type IncidentsQueue interface {
-	Send(ctx context.Context, msg msgq.IncidentMsg) error
+	Send(ctx context.Context, msg msgq.IssueMsg) error
 }
 
 type IncidentsRepo interface {
@@ -102,7 +102,7 @@ func extractLogIncidents(batch domain.SymbolicatedBatch) ([]domain.Incident, err
 
 func (s *SymbolicatedBatchesService) notifyIncident(ctx context.Context, incidents []domain.Incident) {
 	for _, i := range incidents {
-		err := s.incidentsQueue.Send(ctx, msgq.IncidentMsg{
+		err := s.incidentsQueue.Send(ctx, msgq.IssueMsg{
 			ID:         i.ID,
 			ParkID:     i.ParkID.String(),
 			Message:    i.Signature,
