@@ -38,10 +38,17 @@ func NewSymbolicatedBatchesService(symbolicatedBatchesRepo SymbolicatedBatchesRe
 }
 
 func (s *SymbolicatedBatchesService) ProcessSymbolicatedBatch(ctx context.Context, batch domain.SymbolicatedBatch) error {
-	incidents, err := extractLogIncidents(batch)
+	logIncidents, err := extractLogIncidents(batch)
 	if err != nil {
 		return err
 	}
+
+	crashIncidents, err := extractCrashIncidents(batch)
+	if err != nil {
+		return err
+	}
+
+	incidents := append(logIncidents, crashIncidents...)
 
 	if err := s.symbolicatedBatchesRepo.StoreSymbolicatedBatch(ctx, batch); err != nil {
 		return fmt.Errorf("store symbolicated batch: %w", err)
@@ -93,6 +100,41 @@ func extractLogIncidents(batch domain.SymbolicatedBatch) ([]domain.Incident, err
 			Confidence:  1,
 			LogRefs:     []domain.LogRef{{BatchID: batch.ID, EventIndex: *event.Index}},
 			Template:    event.DefmtRawHex,
+			Attributes:  map[string]string{},
+		})
+	}
+
+	return incidents, nil
+}
+
+func extractCrashIncidents(batch domain.SymbolicatedBatch) ([]domain.Incident, error) {
+	incidents := make([]domain.Incident, 0, len(batch.Output.Crashes))
+	for _, event := range batch.Output.Crashes {
+		incidentID, err := uuid.NewV7()
+		if err != nil {
+			return nil, fmt.Errorf("failed to generate ID for new incident: %w", err)
+		}
+
+		signature := "unknown"
+		if event.Reason != "" {
+			signature = event.Reason
+		}
+
+		incidents = append(incidents, domain.Incident{
+			ID:          incidentID.String(),
+			ParkID:      batch.Identity.ParkID(),
+			Fingerprint: event.Reason,
+			Source:      domain.IncidentSourceCrash,
+			DeviceID:    batch.Identity.DeviceID(),
+			BuildID:     event.BuildID,
+			BootID:      event.BootID,
+			ReciviedAt:  batch.ReceivedAt,
+			MonotonicUS: *event.MonotonicUS,
+			Severity:    domain.IncidentSeverityCritical,
+			Signature:   signature,
+			Confidence:  1,
+			CrashRef:    domain.CrashRef{BatchID: batch.ID, EventIndex: *event.Index},
+			Template:    &event.Reason,
 			Attributes:  map[string]string{},
 		})
 	}
