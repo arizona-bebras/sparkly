@@ -1,8 +1,7 @@
 <script lang="ts">
   import { Chart, Dodge, Line, Tooltip } from 'layerchart';
-  import { ChevronDown } from '@lucide/svelte';
   import * as ChartUI from '$lib/components/ui/chart/index.js';
-  import * as Popover from '$lib/components/ui/popover/index.js';
+  import * as TooltipUI from '$lib/components/ui/tooltip/index.js';
   import { LogLevel, type Boot, type Crash, type Log } from '$proto';
   import { timestampDate } from '@bufbuild/protobuf/wkt';
   import { cn } from '$lib/utils.js';
@@ -17,6 +16,7 @@
     to?: Date;
     activeItemId?: string | null;
     selectedLevels?: number[];
+    onSelectLog?: (id: string) => void;
   }
 
   let {
@@ -28,6 +28,7 @@
     to,
     activeItemId = $bindable(null),
     selectedLevels = $bindable([]),
+    onSelectLog,
   }: Props = $props();
 
   let timelineWidth = $state(0);
@@ -95,37 +96,7 @@
     },
   ];
 
-  const branchWidth = 360;
-  const branchHeight = 84;
-  const branchHeights = [33, 50, 67, 67, 50, 33];
-  const levelBranches = logStyles.map((style, index) => ({
-    ...style,
-    x: ((index + 0.5) * branchWidth) / logStyles.length,
-    y: branchHeights[index],
-    delay: index * 24,
-  }));
-  let levelChevron = $state<HTMLSpanElement>();
-  let levelMenu = $state<HTMLDivElement | null>(null);
-  let branchOriginX = $state(branchWidth / 2);
   let hoveredLogLevel = $state<LogLevel | null>(null);
-
-  function alignLevelBranches() {
-    requestAnimationFrame(() => {
-      if (!levelChevron || !levelMenu) return;
-      const arrow = levelChevron.getBoundingClientRect();
-      const menu = levelMenu.getBoundingClientRect();
-      if (menu.width === 0) return;
-
-      const x = ((arrow.left + arrow.width / 2 - menu.left) / menu.width) * branchWidth;
-      branchOriginX = Math.min(branchWidth, Math.max(0, x));
-    });
-  }
-
-  $effect(() => {
-    if (!levelChevron || !levelMenu) return;
-    const frame = requestAnimationFrame(alignLevelBranches);
-    return () => cancelAnimationFrame(frame);
-  });
 
   interface TimelineItem {
     id: string;
@@ -225,11 +196,15 @@
     return level === LogLevel.FATAL ? 10 : 8;
   }
 
-  function toggleLevel(level: LogLevel) {
-    selectedLevels = selectedLevels.includes(level)
-      ? selectedLevels.filter((selected) => selected !== level)
-      : [...selectedLevels, level];
-    alignLevelBranches();
+  function toggleLevel(level: LogLevel, multi = false) {
+    if (multi) {
+      selectedLevels = selectedLevels.includes(level)
+        ? selectedLevels.filter((selected) => selected !== level)
+        : [...selectedLevels, level];
+      return;
+    }
+
+    selectedLevels = selectedLevels.length === 1 && selectedLevels[0] === level ? [] : [level];
   }
 
   function labelHalfWidth(item: TimelineItem) {
@@ -294,8 +269,6 @@
   });
 </script>
 
-<svelte:window onresize={alignLevelBranches} />
-
 {#snippet eventShape(category: SeriesKey, cx: number, cy: number, size: number)}
   {@const radius = size / 2}
   {#if category === 'logs'}
@@ -330,6 +303,7 @@
   isFocused: boolean,
   onpointermove: (e: PointerEvent) => void,
   onpointerleave: (e: PointerEvent) => void,
+  onclick?: () => void,
 )}
   {@const size =
     item.category === 'boots'
@@ -337,21 +311,50 @@
       : item.category === 'crashes'
         ? 11
         : logMarkerSize(item.rawLog?.level)}
-  <g
-    role="img"
-    aria-label={item.rawLog ? `${LogLevel[item.rawLog.level] ?? 'LOG'}: ${item.label}` : item.label}
-    fill={item.color}
-    {opacity}
-    class="stroke-background cursor-pointer transition-opacity duration-150"
-    stroke-width="1"
-    {onpointermove}
-    {onpointerleave}
-  >
-    {#if item.category === 'logs'}
-      <rect x={cx - 6} y={cy - 7} width={12} height={14} fill="transparent" stroke="none" />
-    {/if}
-    {@render eventShape(item.category, cx, cy, isFocused ? size + 2 : size)}
-  </g>
+  {@const ariaLabel = item.rawLog
+    ? `${LogLevel[item.rawLog.level] ?? 'LOG'}: ${item.label}`
+    : item.label}
+  {#if onclick}
+    <g
+      role="button"
+      tabindex={0}
+      aria-label={ariaLabel}
+      fill={item.color}
+      {opacity}
+      class="stroke-background cursor-pointer transition-opacity duration-150 focus-visible:outline-none"
+      stroke-width="1"
+      {onpointermove}
+      {onpointerleave}
+      {onclick}
+      onkeydown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onclick();
+        }
+      }}
+    >
+      {#if item.category === 'logs'}
+        <rect x={cx - 6} y={cy - 7} width={12} height={14} fill="transparent" stroke="none" />
+      {/if}
+      {@render eventShape(item.category, cx, cy, isFocused ? size + 2 : size)}
+    </g>
+  {:else}
+    <g
+      role="img"
+      aria-label={ariaLabel}
+      fill={item.color}
+      {opacity}
+      class="stroke-background cursor-pointer transition-opacity duration-150"
+      stroke-width="1"
+      {onpointermove}
+      {onpointerleave}
+    >
+      {#if item.category === 'logs'}
+        <rect x={cx - 6} y={cy - 7} width={12} height={14} fill="transparent" stroke="none" />
+      {/if}
+      {@render eventShape(item.category, cx, cy, isFocused ? size + 2 : size)}
+    </g>
+  {/if}
 {/snippet}
 
 <div class={cn('relative w-full', className)} bind:clientWidth={timelineWidth}>
@@ -397,117 +400,27 @@
             role="group"
           >
             {#each categories as category (category)}
-              <div class="inline-flex items-center">
-                <button
-                  type="button"
-                  class={cn(
-                    'inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-md px-1.5 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring',
-                    !context.series.isVisible(category) && 'opacity-40',
-                  )}
-                  aria-pressed={context.series.isVisible(category)}
-                  onclick={() => context.series.selectedKeys.toggle(category)}
-                  onpointerenter={() => (context.series.highlightKey = category)}
-                  onpointerleave={() => (context.series.highlightKey = null)}
+              <button
+                type="button"
+                class={cn(
+                  'inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-md px-1.5 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring',
+                  !context.series.isVisible(category) && 'opacity-40',
+                )}
+                aria-pressed={context.series.isVisible(category)}
+                onclick={() => context.series.selectedKeys.toggle(category)}
+                onpointerenter={() => (context.series.highlightKey = category)}
+                onpointerleave={() => (context.series.highlightKey = null)}
+              >
+                <svg
+                  aria-hidden="true"
+                  class="size-3.5"
+                  viewBox="0 0 14 14"
+                  fill={chartConfig[category].color}
                 >
-                  <svg
-                    aria-hidden="true"
-                    class="size-3.5"
-                    viewBox="0 0 14 14"
-                    fill={chartConfig[category].color}
-                  >
-                    {@render eventShape(category, 7, 7, category === 'logs' ? 8 : 10)}
-                  </svg>
-                  {chartConfig[category].label}
-                </button>
-
-                {#if category === 'logs'}
-                  <Popover.Root
-                    onOpenChange={(open) => {
-                      if (!open) hoveredLogLevel = null;
-                    }}
-                  >
-                    <Popover.Trigger
-                      openOnHover
-                      openDelay={180}
-                      closeDelay={220}
-                      aria-label="Фильтр по уровням логов"
-                      class={cn(
-                        'inline-flex h-7 cursor-pointer items-center gap-1 rounded-md px-1.5 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring data-open:bg-muted',
-                        selectedLevels.length > 0 && 'bg-muted text-foreground',
-                      )}
-                    >
-                      {#if selectedLevels.length === 1}
-                        {LogLevel[selectedLevels[0]]}
-                      {:else if selectedLevels.length > 1}
-                        {selectedLevels.length}
-                      {/if}
-                      <span bind:this={levelChevron}>
-                        <ChevronDown aria-hidden="true" class="size-3.5" />
-                      </span>
-                    </Popover.Trigger>
-                    <Popover.Content
-                      bind:ref={levelMenu}
-                      side="bottom"
-                      sideOffset={5}
-                      collisionPadding={8}
-                      aria-label="Уровни логов"
-                      class="w-[min(19rem,calc(100vw-1rem))] rounded-none bg-transparent p-0 shadow-none ring-0 data-open:animate-none data-closed:animate-none"
-                    >
-                      <div
-                        class="log-level-options"
-                        style:height={`${branchHeight}px`}
-                        role="group"
-                        aria-label="Выберите уровни"
-                      >
-                        <svg
-                          aria-hidden="true"
-                          class="log-level-branches"
-                          viewBox={`0 0 ${branchWidth} ${branchHeight}`}
-                          preserveAspectRatio="none"
-                          fill="none"
-                        >
-                          {#each levelBranches as branch (branch.level)}
-                            <line
-                              x1={branchOriginX}
-                              y1={0}
-                              x2={branch.x}
-                              y2={branch.y - 12}
-                              pathLength="1"
-                              stroke="var(--muted-foreground)"
-                              stroke-width="1"
-                              stroke-linecap="round"
-                              vector-effect="non-scaling-stroke"
-                              opacity={hoveredLogLevel === branch.level ||
-                              selectedLevels.includes(branch.level)
-                                ? 1
-                                : 0.6}
-                              style:--log-branch-delay={`${branch.delay}ms`}
-                            />
-                          {/each}
-                        </svg>
-                        {#each levelBranches as branch (branch.level)}
-                          <button
-                            type="button"
-                            class="log-level-option cursor-pointer rounded-sm px-1 text-[11px] font-semibold focus-visible:outline-2 focus-visible:outline-ring"
-                            style:--log-level-color={branch.color}
-                            style:--log-branch-x={`${(branch.x * 100) / branchWidth}%`}
-                            style:--log-branch-y={`${branch.y}px`}
-                            style:--log-branch-delay={`${branch.delay}ms`}
-                            aria-pressed={selectedLevels.includes(branch.level)}
-                            onpointerenter={(event) => {
-                              if (event.pointerType !== 'touch') hoveredLogLevel = branch.level;
-                            }}
-                            onpointerleave={() => (hoveredLogLevel = null)}
-                            onclick={() => toggleLevel(branch.level)}
-                          >
-                            {branch.label}
-                          </button>
-                        {/each}
-                      </div>
-                    </Popover.Content>
-                  </Popover.Root>
-                {/if}
-              </div>
+                  {@render eventShape(category, 7, 7, category === 'logs' ? 8 : 10)}
+                </svg>
+                {chartConfig[category].label}
+              </button>
             {/each}
           </div>
         {/snippet}
@@ -638,6 +551,7 @@
                 activeItemId = null;
                 context.tooltip.hide();
               },
+              onSelectLog ? () => onSelectLog(item.id) : undefined,
             )}
           {/each}
 
@@ -698,15 +612,53 @@
     <div
       class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border/40 pt-2 text-xs text-muted-foreground"
     >
-      <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
-        <span class="font-medium text-foreground/80">Уровни логов</span>
+      <div
+        class="flex flex-wrap items-center gap-x-2 gap-y-1"
+        role="group"
+        aria-label="Фильтр по уровням логов"
+      >
+        <TooltipUI.Provider delayDuration={150}>
+          <TooltipUI.Root>
+            <TooltipUI.Trigger
+              type="button"
+              class="mr-1 cursor-help rounded-sm font-medium text-foreground/80 underline decoration-muted-foreground/50 decoration-dotted underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground/60 focus-visible:outline-2 focus-visible:outline-ring"
+              aria-label="Подсказка по фильтру уровней логов"
+            >
+              Уровни логов
+            </TooltipUI.Trigger>
+            <TooltipUI.Content
+              side="top"
+              sideOffset={6}
+              class="border border-border bg-popover text-popover-foreground shadow-md"
+              arrowClasses="border-r border-b border-border bg-popover fill-popover"
+            >
+              Удерживайте Ctrl, чтобы выбрать несколько
+            </TooltipUI.Content>
+          </TooltipUI.Root>
+        </TooltipUI.Provider>
         {#each logStyles as style (style.label)}
-          <span class="inline-flex items-center gap-1.5">
+          {@const isSelected = selectedLevels.includes(style.level)}
+          {@const isDimmed = selectedLevels.length > 0 && !isSelected}
+          <button
+            type="button"
+            class={cn(
+              'inline-flex h-6 cursor-pointer items-center gap-1.5 rounded-md px-1.5 text-[11px] transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring',
+              isSelected && 'bg-muted font-medium text-foreground',
+              isDimmed && 'opacity-40 hover:opacity-80',
+              !isSelected && !isDimmed && 'hover:text-foreground',
+            )}
+            aria-pressed={isSelected}
+            onclick={(event) => toggleLevel(style.level, event.ctrlKey || event.metaKey)}
+            onpointerenter={(event) => {
+              if (event.pointerType !== 'touch') hoveredLogLevel = style.level;
+            }}
+            onpointerleave={() => (hoveredLogLevel = null)}
+          >
             <svg aria-hidden="true" class="size-3.5" viewBox="0 0 14 14" fill={style.color}>
               {@render eventShape('logs', 7, 7, logMarkerSize(style.level))}
             </svg>
             {style.label}
-          </span>
+          </button>
         {/each}
       </div>
       <div>
@@ -715,79 +667,3 @@
     </div>
   {/if}
 </div>
-
-<style>
-  .log-level-options {
-    position: relative;
-    --log-branch-enter-y: -5px;
-  }
-
-  .log-level-branches {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-    pointer-events: none;
-  }
-
-  .log-level-branches line {
-    stroke-dasharray: 1;
-    animation: draw-log-branch 280ms ease-out var(--log-branch-delay) both;
-  }
-
-  .log-level-option {
-    position: absolute;
-    top: var(--log-branch-y);
-    left: var(--log-branch-x);
-    min-height: 1.75rem;
-    transform: translate(-50%, -50%);
-    color: color-mix(in oklab, var(--log-level-color) 68%, var(--foreground));
-    animation: reveal-log-label 180ms ease-out calc(135ms + var(--log-branch-delay)) both;
-  }
-
-  .log-level-option:hover,
-  .log-level-option[aria-pressed='true'] {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
-
-  :global([data-side='top']) .log-level-options {
-    --log-branch-enter-y: 5px;
-  }
-
-  :global([data-side='top']) .log-level-branches {
-    transform: scaleY(-1);
-  }
-
-  :global([data-side='top']) .log-level-option {
-    top: calc(100% - var(--log-branch-y));
-  }
-
-  @keyframes draw-log-branch {
-    from {
-      stroke-dashoffset: 1;
-    }
-    to {
-      stroke-dashoffset: 0;
-    }
-  }
-
-  @keyframes reveal-log-label {
-    from {
-      opacity: 0;
-      translate: 0 var(--log-branch-enter-y);
-    }
-    to {
-      opacity: 1;
-      translate: 0 0;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .log-level-branches line,
-    .log-level-option {
-      animation: none;
-    }
-  }
-</style>

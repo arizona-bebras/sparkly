@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from 'svelte';
   import { Button, buttonVariants } from '$lib/components/ui/button/index.js';
   import { Input } from '$lib/components/ui/input/index.js';
   import { Badge } from '$lib/components/ui/badge/index.js';
@@ -145,6 +146,21 @@
     });
   }
 
+  export async function revealLog(id: string) {
+    if (!filteredLogs.some((entry) => entry.id === id)) {
+      searchQuery = '';
+    }
+
+    const next = new Set(expandedIds);
+    next.add(id);
+    expandedIds = next;
+    activeLogId = id;
+
+    await tick();
+    const row = scrollContainer?.querySelector(`[data-log-id="${CSS.escape(id)}"]`);
+    row?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
   function scrollToBottom() {
     if (scrollContainer) {
       scrollContainer.scrollTop = scrollContainer.scrollHeight;
@@ -282,8 +298,9 @@
 
         <div
           role="none"
+          data-log-id={id}
           class={cn(
-            'group relative flex items-start gap-2.5 px-4 sm:px-5 py-1.5 transition-colors hover:bg-zinc-900/80',
+            'group relative flex items-center gap-2 px-4 sm:px-5 transition-colors hover:bg-zinc-900/80',
             isExpanded && 'bg-zinc-900/60',
             isFocused && 'bg-primary/10 ring-1 ring-inset ring-primary/40',
           )}
@@ -294,40 +311,48 @@
         >
           <button
             type="button"
-            class={cn(
-              'inline-flex size-4 shrink-0 items-center justify-center rounded text-zinc-500 hover:text-zinc-200 transition-colors',
-              !hasDetails && 'opacity-30 cursor-default',
-            )}
             disabled={!hasDetails}
-            onclick={(e) => {
-              e.stopPropagation();
-              if (hasDetails) toggleExpand(id);
+            aria-expanded={hasDetails ? isExpanded : undefined}
+            class={cn(
+              'flex flex-1 min-w-0 items-center gap-2.5 py-1.5 text-left select-text',
+              hasDetails ? 'cursor-pointer' : 'cursor-default',
+            )}
+            onclick={() => {
+              if (!hasDetails || window.getSelection()?.toString()) return;
+              toggleExpand(id);
             }}
-            aria-label={hasDetails ? 'Подробнее' : undefined}
           >
-            {#if hasDetails}
-              <ChevronRight
-                class={cn(
-                  'size-3.5 transition-transform duration-150',
-                  isExpanded && 'rotate-90 text-zinc-200',
-                )}
-              />
-            {:else}
-              <MoreVertical class="size-3.5" />
-            {/if}
+            <span
+              class={cn(
+                'inline-flex size-4 shrink-0 items-center justify-center rounded text-zinc-500 transition-colors',
+                hasDetails ? 'group-hover:text-zinc-200' : 'opacity-30',
+              )}
+              aria-hidden="true"
+            >
+              {#if hasDetails}
+                <ChevronRight
+                  class={cn(
+                    'size-3.5 transition-transform duration-150',
+                    isExpanded && 'rotate-90 text-zinc-200',
+                  )}
+                />
+              {:else}
+                <MoreVertical class="size-3.5" />
+              {/if}
+            </span>
+
+            <span class="text-zinc-500 shrink-0 select-all font-mono">
+              {log.timestamp ? formatLogTimestamp(log.timestamp) : ''}
+            </span>
+
+            <span class={cn('w-14 shrink-0 font-semibold select-none', levelCfg.textClass)}>
+              {levelCfg.label}
+            </span>
+
+            <span class="text-zinc-200 select-text break-words flex-1 min-w-0 font-mono">
+              {log.message}
+            </span>
           </button>
-
-          <span class="text-zinc-500 shrink-0 select-all font-mono">
-            {log.timestamp ? formatLogTimestamp(log.timestamp) : ''}
-          </span>
-
-          <span class={cn('w-14 shrink-0 font-semibold select-none', levelCfg.textClass)}>
-            {levelCfg.label}
-          </span>
-
-          <span class="text-zinc-200 select-text break-words flex-1 min-w-0 font-mono">
-            {log.message}
-          </span>
 
           <div class="shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
             <button
@@ -416,10 +441,10 @@
       type="button"
       class="inline-flex items-center gap-1 text-zinc-400 hover:text-zinc-200 transition-colors cursor-pointer"
       onclick={scrollToBottom}
-      title="Прокрутить в конец"
+      title="Прокрутить в начало"
     >
       <ArrowDown class="size-3" />
-      <span>В конец</span>
+      <span>В начало</span>
     </button>
   </div>
 </div>

@@ -103,7 +103,7 @@
             isLoading={loginMutation.isPending}
           />
           <FieldDescription class="text-center">
-            Ешё нет аккаунта? <a href="/auth/signup">Зарегестрироваться</a>
+            Ешё нет аккаунта? <a href="/auth/signup">ЗарегИстрироваться</a>
           </FieldDescription>
         </FieldGroup>
       </form>

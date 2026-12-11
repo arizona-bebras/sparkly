@@ -18,6 +18,7 @@
   let range = $state<TimeRange>();
   let activeLogId = $state<string | null>(null);
   let selectedLogLevels = $state<number[]>([]);
+  let logsConsole = $state<DeviceLogsConsole>();
   let copied = $state<boolean>();
   const validId = $derived(uuidPattern.test(deviceId));
   const deviceQuery = createQuery(() => ({
@@ -193,9 +194,11 @@
               to={range.to}
               bind:activeItemId={activeLogId}
               bind:selectedLevels={selectedLogLevels}
+              onSelectLog={(id) => logsConsole?.revealLog(id)}
             />
           </div>
           <DeviceLogsConsole
+            bind:this={logsConsole}
             logs={telemetry.logs}
             bind:activeLogId
             bind:selectedLevels={selectedLogLevels}
