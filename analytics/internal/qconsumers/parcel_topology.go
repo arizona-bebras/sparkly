@@ -1,4 +1,4 @@
-package msgq
+package qconsumers
 
 import (
 	"fmt"

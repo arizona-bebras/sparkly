@@ -1,4 +1,4 @@
-package msgq
+package qconsumers
 
 import (
 	"bytes"
@@ -20,7 +20,7 @@ const symbolicationResultFixture = `{
   "result":{
     "producer_batch_id":"0102", "dropped_records":0, "symbol_build_id":"abcd",
     "boots":[{"event_index":0,"boot_id":"1234","build_id":"abcd","monotonic_us":0,"reset_reason":"power_on","raw_reset_reason":17,"firmware_version":"1.2.3","agent_version":"0.1.0"}],
-    "logs":[{"event_index":1,"boot_id":"1234","build_id":"abcd","monotonic_us":1,"level":"INFO","message":"ready","target":"app::sensor","file":"src/sensor.rs","line":42,"frames":[{"pc":18446744073709551615,"module":"abcd","function":"entry","file":null,"line":null}],"fingerprint":"fingerprint","truncated":false,"trace_status":"UNSUPPORTED","defmt_raw_hex":null,"decode_status":"decoded"}],
+    "logs":[{"event_index":1,"boot_id":"1234","build_id":"abcd","monotonic_us":1,"level":"ERROR","message":"ready","target":"app::sensor","file":"src/sensor.rs","line":42,"frames":[{"pc":18446744073709551615,"module":"abcd","function":"entry","file":null,"line":null}],"fingerprint":"fingerprint","truncated":false,"trace_status":"UNSUPPORTED","defmt_raw_hex":"0xdeadbeef01","decode_status":"decoded"}],
     "crashes":[{"event_index":2,"boot_id":"1234","build_id":"abcd","monotonic_us":2,"reason":"panic","sp":18446744073709551615,"stack":"abcd","registers":{"pc":18446744073709551615},"frames":[{"pc":18446744073709551615,"module":"abcd","function":"entry","file":null,"line":null}]}],
     "metrics":[{"event_index":3,"boot_id":"1234","build_id":"abcd","monotonic_us":18446744073709551615,"metric_id":18446744073709551615,"name":null,"kind":"counter_delta","value":null,"counter_delta":18446744073709551615,"decode_status":"unresolved"}],
     "diagnostics":[{"event_index":3,"message":"unknown metric"},{"event_index":4,"message":"unsupported event"},{"event_index":null,"message":"ELF metadata warning"}]

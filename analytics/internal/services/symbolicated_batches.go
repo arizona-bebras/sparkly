@@ -3,14 +3,20 @@ package services
 import (
 	"context"
 	"fmt"
+	"log"
 
 	"github.com/google/uuid"
 
 	"sparkly/analytics/internal/domain"
+	msgq "sparkly/analytics/internal/qproducers"
 )
 
 type SymbolicatedBatchesRepo interface {
 	StoreSymbolicatedBatch(ctx context.Context, batch domain.SymbolicatedBatch) error
+}
+
+type IncidentsQueue interface {
+	Send(ctx context.Context, msg msgq.IssueMsg) error
 }
 
 type IncidentsRepo interface {
@@ -20,12 +26,14 @@ type IncidentsRepo interface {
 type SymbolicatedBatchesService struct {
 	symbolicatedBatchesRepo SymbolicatedBatchesRepo
 	incidentsRepo           IncidentsRepo
+	incidentsQueue          IncidentsQueue
 }
 
-func NewSymbolicatedBatchesService(symbolicatedBatchesRepo SymbolicatedBatchesRepo, incidentsRepo IncidentsRepo) *SymbolicatedBatchesService {
+func NewSymbolicatedBatchesService(symbolicatedBatchesRepo SymbolicatedBatchesRepo, incidentsRepo IncidentsRepo, incidentsQueue IncidentsQueue) *SymbolicatedBatchesService {
 	return &SymbolicatedBatchesService{
 		symbolicatedBatchesRepo: symbolicatedBatchesRepo,
 		incidentsRepo:           incidentsRepo,
+		incidentsQueue:          incidentsQueue,
 	}
 }
 
@@ -42,6 +50,8 @@ func (s *SymbolicatedBatchesService) ProcessSymbolicatedBatch(ctx context.Contex
 	if err := s.incidentsRepo.StoreIncidents(ctx, incidents); err != nil {
 		return fmt.Errorf("store incidents: %w", err)
 	}
+
+	s.notifyIncident(ctx, incidents)
 
 	return nil
 }
@@ -88,4 +98,19 @@ func extractLogIncidents(batch domain.SymbolicatedBatch) ([]domain.Incident, err
 	}
 
 	return incidents, nil
+}
+
+func (s *SymbolicatedBatchesService) notifyIncident(ctx context.Context, incidents []domain.Incident) {
+	for _, i := range incidents {
+		err := s.incidentsQueue.Send(ctx, msgq.IssueMsg{
+			ID:         i.ID,
+			ParkID:     i.ParkID.String(),
+			Message:    i.Signature,
+			Severity:   i.Severity.ToString(),
+			ReceivedAt: i.ReciviedAt,
+		})
+		if err != nil {
+			log.Printf("failed to send incident message to broker: %v", err)
+		}
+	}
 }

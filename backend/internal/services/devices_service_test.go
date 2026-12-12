@@ -14,7 +14,7 @@ import (
 
 	"github.com/google/uuid"
 	"sparkly/backend/internal/domain"
-	"sparkly/backend/internal/msgq"
+	"sparkly/backend/internal/qproducers"
 )
 
 type deviceRepositoryFunc func(context.Context, string, func(domain.Device) error) error
@@ -155,11 +155,11 @@ func (m *mockDevicesRepo) GetDeviceGroups(ctx context.Context, deviceID uuid.UUI
 }
 
 type mockDeviceGroupsQueue struct {
-	msgs []msgq.GroupMembershipMsg
+	msgs []qproducers.GroupMembershipMsg
 	err  error
 }
 
-func (m *mockDeviceGroupsQueue) SendMsg(ctx context.Context, msg msgq.GroupMembershipMsg) error {
+func (m *mockDeviceGroupsQueue) SendMsg(ctx context.Context, msg qproducers.GroupMembershipMsg) error {
 	if m.err != nil {
 		return m.err
 	}

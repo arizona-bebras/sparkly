@@ -1,4 +1,4 @@
-package msgq
+package rmqconn
 
 import (
 	"fmt"
@@ -7,8 +7,8 @@ import (
 )
 
 type MessageBroker struct {
-	conn *amqp.Connection
-	ch   *amqp.Channel
+	Conn *amqp.Connection
+	Chan *amqp.Channel
 }
 
 func NewMessageBroker(url string) (*MessageBroker, error) {
@@ -28,14 +28,14 @@ func NewMessageBroker(url string) (*MessageBroker, error) {
 	}
 
 	return &MessageBroker{
-		conn: conn,
-		ch:   ch,
+		Conn: conn,
+		Chan: ch,
 	}, nil
 }
 
 func (b *MessageBroker) Close() error {
-	if b.conn != nil {
-		return b.conn.Close()
+	if b.Conn != nil {
+		return b.Conn.Close()
 	}
 	return nil
 }

@@ -1,4 +1,4 @@
-package msgq
+package qconsumers
 
 import (
 	"context"
@@ -8,6 +8,7 @@ import (
 	amqp "github.com/rabbitmq/amqp091-go"
 
 	"sparkly/analytics/internal/domain"
+	"sparkly/analytics/internal/rmqconn"
 )
 
 const publishConfirmationTimeout = 10 * time.Second
@@ -17,12 +18,12 @@ type IngestPublisher struct {
 	exchange string
 }
 
-func NewIngestPublisher(broker *MessageBroker) (*IngestPublisher, error) {
+func NewIngestPublisher(broker *rmqconn.MessageBroker) (*IngestPublisher, error) {
 	return newIngestPublisher(broker, ParcelExchange, RawPersistenceQueue, SymbolicationRequestsQueue, SymbolicationResultsQueue)
 }
 
-func newIngestPublisher(broker *MessageBroker, exchange, rawQueue, requestsQueue, resultsQueue string) (*IngestPublisher, error) {
-	ch, err := broker.conn.Channel()
+func newIngestPublisher(broker *rmqconn.MessageBroker, exchange, rawQueue, requestsQueue, resultsQueue string) (*IngestPublisher, error) {
+	ch, err := broker.Conn.Channel()
 	if err != nil {
 		return nil, fmt.Errorf("open ingest topology channel: %w", err)
 	}
@@ -31,7 +32,7 @@ func newIngestPublisher(broker *MessageBroker, exchange, rawQueue, requestsQueue
 		return nil, err
 	}
 
-	return &IngestPublisher{conn: broker.conn, exchange: exchange}, nil
+	return &IngestPublisher{conn: broker.Conn, exchange: exchange}, nil
 }
 
 func (p *IngestPublisher) PublishRawBatch(ctx context.Context, batch domain.RawBatch) error {

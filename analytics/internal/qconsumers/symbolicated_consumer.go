@@ -1,4 +1,4 @@
-package msgq
+package qconsumers
 
 import (
 	"context"
@@ -9,6 +9,7 @@ import (
 	amqp "github.com/rabbitmq/amqp091-go"
 
 	"sparkly/analytics/internal/domain"
+	"sparkly/analytics/internal/rmqconn"
 )
 
 type SymbolicatedBatchProcessor interface {
@@ -23,12 +24,12 @@ type SymbolicatedResultsConsumer struct {
 	done      chan struct{}
 }
 
-func NewSymbolicatedResultsConsumer(broker *MessageBroker, processor SymbolicatedBatchProcessor) (*SymbolicatedResultsConsumer, error) {
+func NewSymbolicatedResultsConsumer(broker *rmqconn.MessageBroker, processor SymbolicatedBatchProcessor) (*SymbolicatedResultsConsumer, error) {
 	return newSymbolicatedResultsConsumer(broker, processor, SymbolicationResultsQueue)
 }
 
-func newSymbolicatedResultsConsumer(broker *MessageBroker, processor SymbolicatedBatchProcessor, queue string) (*SymbolicatedResultsConsumer, error) {
-	ch, err := broker.conn.Channel()
+func newSymbolicatedResultsConsumer(broker *rmqconn.MessageBroker, processor SymbolicatedBatchProcessor, queue string) (*SymbolicatedResultsConsumer, error) {
+	ch, err := broker.Conn.Channel()
 	if err != nil {
 		return nil, fmt.Errorf("open symbolication results channel: %w", err)
 	}

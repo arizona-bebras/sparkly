@@ -1,4 +1,4 @@
-package msgq
+package qconsumers
 
 import (
 	"context"
@@ -10,6 +10,7 @@ import (
 	amqp "github.com/rabbitmq/amqp091-go"
 
 	"sparkly/analytics/internal/domain"
+	"sparkly/analytics/internal/rmqconn"
 )
 
 type RawBatchPersister interface {
@@ -24,15 +25,15 @@ type RawBatchesConsumer struct {
 	done      chan struct{}
 }
 
-func NewRawBatchesConsumer(broker *MessageBroker, persister RawBatchPersister) (*RawBatchesConsumer, error) {
-	return newRawBatchesConsumer(broker, persister, RawPersistenceQueue)
+func NewRawBatchesConsumer(b *rmqconn.MessageBroker, persister RawBatchPersister) (*RawBatchesConsumer, error) {
+	return newRawBatchesConsumer(b, persister, RawPersistenceQueue)
 }
 
-func newRawBatchesConsumer(broker *MessageBroker, persister RawBatchPersister, queue string) (*RawBatchesConsumer, error) {
+func newRawBatchesConsumer(b *rmqconn.MessageBroker, persister RawBatchPersister, queue string) (*RawBatchesConsumer, error) {
 	if persister == nil {
 		return nil, fmt.Errorf("raw batch persister cannot be nil")
 	}
-	ch, err := broker.conn.Channel()
+	ch, err := b.Conn.Channel()
 	if err != nil {
 		return nil, fmt.Errorf("open raw persistence channel: %w", err)
 	}

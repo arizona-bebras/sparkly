@@ -10,6 +10,8 @@ import (
 )
 
 type IssuesRepo interface {
+	CreateIssue(ctx context.Context, params domain.CreateIssueParams) (domain.Issue, error)
+
 	GetIssueByID(ctx context.Context, issueID, userID uuid.UUID) (domain.Issue, error)
 	GetIssues(ctx context.Context, filters domain.IssueFilters, parkID, userID uuid.UUID) ([]domain.Issue, error)
 
@@ -27,6 +29,15 @@ func NewIssueService(repo IssuesRepo) *IssueService {
 	return &IssueService{
 		repo: repo,
 	}
+}
+
+func (s *IssueService) CreateIssue(ctx context.Context, params domain.CreateIssueParams) (domain.Issue, error) {
+	issue, err := s.repo.CreateIssue(ctx, params)
+	if err != nil {
+		return domain.Issue{}, fmt.Errorf("failed to create issue: %w", err)
+	}
+
+	return issue, nil
 }
 
 func (s *IssueService) GetIssue(ctx context.Context, issueIDStr string) (domain.Issue, error) {

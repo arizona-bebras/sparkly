@@ -1,4 +1,4 @@
-package msgq
+package qconsumers
 
 import (
 	"encoding/json"
@@ -6,10 +6,11 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/google/uuid"
-	amqp "github.com/rabbitmq/amqp091-go"
 	"sparkly/analytics/internal/domain"
 	"sparkly/analytics/internal/parcel"
+
+	"github.com/google/uuid"
+	amqp "github.com/rabbitmq/amqp091-go"
 )
 
 const parcelSchemaVersion = 1

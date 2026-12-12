@@ -1,4 +1,4 @@
-package msgq
+package qconsumers
 
 import (
 	"bytes"
@@ -7,8 +7,10 @@ import (
 	"errors"
 	"fmt"
 	"log"
-	"sparkly/analytics/internal/domain"
 	"time"
+
+	"sparkly/analytics/internal/domain"
+	"sparkly/analytics/internal/rmqconn"
 
 	amqp "github.com/rabbitmq/amqp091-go"
 )
@@ -23,20 +25,20 @@ type DeviceGroupsQueueConsumer struct {
 	service   GroupMembershipService
 }
 
-func NewDeviceGroupsQueueConsumer(broker *MessageBroker, service GroupMembershipService) (*DeviceGroupsQueueConsumer, error) {
+func NewDeviceGroupsQueueConsumer(broker *rmqconn.MessageBroker, service GroupMembershipService) (*DeviceGroupsQueueConsumer, error) {
 	if service == nil {
 		return nil, fmt.Errorf("group membership service cannot be nil")
 	}
 
 	qName := "group_membership"
-	_, err := broker.ch.QueueDeclare(qName, true, false, false, false, nil)
+	_, err := broker.Chan.QueueDeclare(qName, true, false, false, false, nil)
 	if err != nil {
 		return nil, fmt.Errorf("failed to declare group_membership queue: %w", err)
 	}
 
 	return &DeviceGroupsQueueConsumer{
 		queueName: qName,
-		ch:        broker.ch,
+		ch:        broker.Chan,
 		service:   service,
 	}, nil
 }

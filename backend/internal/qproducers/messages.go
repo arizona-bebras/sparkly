@@ -1,4 +1,4 @@
-package msgq
+package qproducers
 
 type GroupMembershipMsg struct {
 	ID       string   `json:"id"`
