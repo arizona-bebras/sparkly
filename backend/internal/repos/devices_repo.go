@@ -163,9 +163,10 @@ func (r *DevicesRepo) GetDeviceGroups(ctx context.Context, deviceID uuid.UUID) (
 	var groups []models.Group
 	if err := r.db.WithContext(ctx).
 		Model(&models.Device{ID: deviceID}).
+		Select("groups.*").
 		Association("Groups").
 		Find(&groups); err != nil {
-		return []domain.Group{}, fmt.Errorf("failed to get groups groups from db: %w", err)
+		return []domain.Group{}, fmt.Errorf("failed to get device groups from db: %w", err)
 	}
 
 	domainGroups := make([]domain.Group, 0, len(groups))

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from 'svelte';
   import { Button, buttonVariants } from '$lib/components/ui/button/index.js';
   import { Input } from '$lib/components/ui/input/index.js';
   import { Badge } from '$lib/components/ui/badge/index.js';
@@ -7,6 +8,7 @@
   import { LogLevel, type Log } from '$proto';
   import { timestampDate } from '@bufbuild/protobuf/wkt';
   import { cn } from '$lib/utils.js';
+  import { logItemId } from './device-view.js';
   import {
     Search,
     ChevronDown,
@@ -23,12 +25,17 @@
     logs?: Log[];
     class?: string;
     activeLogId?: string | null;
+    selectedLevels?: number[];
   }
 
-  let { logs = [], class: className, activeLogId = $bindable(null) }: Props = $props();
+  let {
+    logs = [],
+    class: className,
+    activeLogId = $bindable(null),
+    selectedLevels = $bindable([]),
+  }: Props = $props();
 
   let searchQuery = $state('');
-  let selectedLevels = $state<number[]>([]);
   let expandedIds = $state<Set<string>>(new Set());
   let copiedLogId = $state<string | null>(null);
   let scrollContainer = $state<HTMLDivElement | null>(null);
@@ -56,6 +63,8 @@
 
   const levelMetaMap = new Map<number, LevelMeta>(ALL_LEVELS.map((item) => [item.level, item]));
 
+  const indexedLogs = $derived(logs.map((log, index) => ({ id: logItemId(log, index), log })));
+
   const levelCounts = $derived.by(() => {
     const counts: Record<number, number> = {};
     for (const l of logs) {
@@ -64,7 +73,11 @@
     return counts;
   });
 
-  const availableLevels = $derived(ALL_LEVELS.filter((lvl) => (levelCounts[lvl.level] ?? 0) > 0));
+  const availableLevels = $derived(
+    ALL_LEVELS.filter(
+      (lvl) => (levelCounts[lvl.level] ?? 0) > 0 || selectedLevels.includes(lvl.level),
+    ),
+  );
 
   function toggleLevel(level: number, checked: boolean) {
     if (checked) {
@@ -95,7 +108,7 @@
 
   const filteredLogs = $derived.by(() => {
     const query = searchQuery.trim().toLowerCase();
-    return logs.filter((log) => {
+    return indexedLogs.filter(({ log }) => {
       if (selectedLevels.length > 0 && !selectedLevels.includes(log.level)) {
         return false;
       }
@@ -121,16 +134,31 @@
     expandedIds = next;
   }
 
-  function copySingleLog(log: Log) {
+  function copySingleLog(id: string, log: Log) {
     const ts = log.timestamp ? formatLogTimestamp(log.timestamp) : '';
     const lvl = (LogLevel[log.level] ?? 'LOG').padEnd(5, ' ');
     const line = `${ts}  ${lvl}  ${log.message}`;
     navigator.clipboard.writeText(line).then(() => {
-      copiedLogId = log.id;
+      copiedLogId = id;
       setTimeout(() => {
-        if (copiedLogId === log.id) copiedLogId = null;
+        if (copiedLogId === id) copiedLogId = null;
       }, 1500);
     });
+  }
+
+  export async function revealLog(id: string) {
+    if (!filteredLogs.some((entry) => entry.id === id)) {
+      searchQuery = '';
+    }
+
+    const next = new Set(expandedIds);
+    next.add(id);
+    expandedIds = next;
+    activeLogId = id;
+
+    await tick();
+    const row = scrollContainer?.querySelector(`[data-log-id="${CSS.escape(id)}"]`);
+    row?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
   function scrollToBottom() {
@@ -254,7 +282,7 @@
         {/if}
       </div>
     {:else}
-      {#each filteredLogs as log (log.id)}
+      {#each filteredLogs as { id, log } (id)}
         {@const levelCfg = levelMetaMap.get(log.level) ?? {
           level: log.level,
           label: LogLevel[log.level] ?? 'LOG',
@@ -265,57 +293,66 @@
           (log.stack && log.stack.length > 0) ||
           Object.keys(log.attributes || {}).length > 0 ||
           Boolean(log.buildId)}
-        {@const isExpanded = expandedIds.has(log.id)}
-        {@const isFocused = activeLogId === log.id}
+        {@const isExpanded = expandedIds.has(id)}
+        {@const isFocused = activeLogId === id}
 
         <div
           role="none"
+          data-log-id={id}
           class={cn(
-            'group relative flex items-start gap-2.5 px-4 sm:px-5 py-1.5 transition-colors hover:bg-zinc-900/80',
+            'group relative flex items-center gap-2 px-4 sm:px-5 transition-colors hover:bg-zinc-900/80',
             isExpanded && 'bg-zinc-900/60',
             isFocused && 'bg-primary/10 ring-1 ring-inset ring-primary/40',
           )}
-          onpointerenter={() => (activeLogId = log.id)}
+          onpointerenter={() => (activeLogId = id)}
           onpointerleave={() => {
-            if (activeLogId === log.id) activeLogId = null;
+            if (activeLogId === id) activeLogId = null;
           }}
         >
           <button
             type="button"
-            class={cn(
-              'mt-0.5 inline-flex size-4 shrink-0 items-center justify-center rounded text-zinc-500 hover:text-zinc-200 transition-colors',
-              !hasDetails && 'opacity-30 cursor-default',
-            )}
             disabled={!hasDetails}
-            onclick={(e) => {
-              e.stopPropagation();
-              if (hasDetails) toggleExpand(log.id);
+            aria-expanded={hasDetails ? isExpanded : undefined}
+            class={cn(
+              'flex flex-1 min-w-0 items-center gap-2.5 py-1.5 text-left select-text',
+              hasDetails ? 'cursor-pointer' : 'cursor-default',
+            )}
+            onclick={() => {
+              if (!hasDetails || window.getSelection()?.toString()) return;
+              toggleExpand(id);
             }}
-            aria-label={hasDetails ? 'Подробнее' : undefined}
           >
-            {#if hasDetails}
-              <ChevronRight
-                class={cn(
-                  'size-3.5 transition-transform duration-150',
-                  isExpanded && 'rotate-90 text-zinc-200',
-                )}
-              />
-            {:else}
-              <MoreVertical class="size-3.5" />
-            {/if}
+            <span
+              class={cn(
+                'inline-flex size-4 shrink-0 items-center justify-center rounded text-zinc-500 transition-colors',
+                hasDetails ? 'group-hover:text-zinc-200' : 'opacity-30',
+              )}
+              aria-hidden="true"
+            >
+              {#if hasDetails}
+                <ChevronRight
+                  class={cn(
+                    'size-3.5 transition-transform duration-150',
+                    isExpanded && 'rotate-90 text-zinc-200',
+                  )}
+                />
+              {:else}
+                <MoreVertical class="size-3.5" />
+              {/if}
+            </span>
+
+            <span class="text-zinc-500 shrink-0 select-all font-mono">
+              {log.timestamp ? formatLogTimestamp(log.timestamp) : ''}
+            </span>
+
+            <span class={cn('w-14 shrink-0 font-semibold select-none', levelCfg.textClass)}>
+              {levelCfg.label}
+            </span>
+
+            <span class="text-zinc-200 select-text break-words flex-1 min-w-0 font-mono">
+              {log.message}
+            </span>
           </button>
-
-          <span class="text-zinc-500 shrink-0 select-all font-mono">
-            {log.timestamp ? formatLogTimestamp(log.timestamp) : ''}
-          </span>
-
-          <span class={cn('w-14 shrink-0 font-semibold select-none', levelCfg.textClass)}>
-            {levelCfg.label}
-          </span>
-
-          <span class="text-zinc-200 select-text break-words flex-1 min-w-0 font-mono">
-            {log.message}
-          </span>
 
           <div class="shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
             <button
@@ -323,12 +360,12 @@
               class="size-5 inline-flex items-center justify-center rounded text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 transition-colors cursor-pointer"
               onclick={(e) => {
                 e.stopPropagation();
-                copySingleLog(log);
+                copySingleLog(id, log);
               }}
               title="Копировать строку"
               aria-label="Копировать строку лога"
             >
-              {#if copiedLogId === log.id}
+              {#if copiedLogId === id}
                 <Check class="size-3 text-emerald-400" />
               {:else}
                 <Copy class="size-3" />
@@ -404,10 +441,10 @@
       type="button"
       class="inline-flex items-center gap-1 text-zinc-400 hover:text-zinc-200 transition-colors cursor-pointer"
       onclick={scrollToBottom}
-      title="Прокрутить в конец"
+      title="Прокрутить в начало"
     >
       <ArrowDown class="size-3" />
-      <span>В конец</span>
+      <span>В начало</span>
     </button>
   </div>
 </div>

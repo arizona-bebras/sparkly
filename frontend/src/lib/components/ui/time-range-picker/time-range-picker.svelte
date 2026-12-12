@@ -32,8 +32,9 @@
   } = $props();
 
   let isOpen = $state(false);
+  let rangeError = $state('');
 
-  const defaultPreset = PRESETS.find((p) => p.id === 'today')!;
+  const defaultPreset = PRESETS.find((p) => p.id === '24h')!;
 
   function initFromUrlOrState(): TimeRange {
     if (syncUrl) {
@@ -50,7 +51,7 @@
       if (urlFrom && urlTo) {
         const f = new Date(urlFrom);
         const t = new Date(urlTo);
-        if (!isNaN(f.getTime()) && !isNaN(t.getTime())) {
+        if (f.getTime() < t.getTime()) {
           return { from: f, to: t };
         }
       }
@@ -114,6 +115,7 @@
 
   $effect(() => {
     if (isOpen) {
+      rangeError = '';
       const startCd = dateToCalendarDate(internalValue.from);
       const endCd = dateToCalendarDate(internalValue.to);
       const fTime = getTimeString(internalValue.from);
@@ -217,9 +219,22 @@
 
     const [fromH, fromM] = parseTime(fromTimeString, 0, 0);
     const [toH, toM] = parseTime(toTimeString, 23, 59);
+    const preset = PRESETS.find((item) => item.id === draftPreset);
+    if (preset) {
+      const newRange = { ...preset.getRange(), preset: preset.id };
+      internalValue = newRange;
+      value = newRange;
+      updateUrl(newRange);
+      isOpen = false;
+      return;
+    }
 
     startDate.setHours(fromH, fromM, 0, 0);
     endDate.setHours(toH, toM, 59, 999);
+    if (startDate >= endDate) {
+      rangeError = 'Конец периода должен быть позже начала.';
+      return;
+    }
 
     const newRange: TimeRange = {
       from: startDate,
@@ -254,6 +269,7 @@
 
 <Popover.Root bind:open={isOpen}>
   <Popover.Trigger
+    aria-label={`Период: ${displayDates}, ${displayTimes}`}
     class={buttonVariants({
       variant: 'outline',
       class: cn(
@@ -282,11 +298,12 @@
   </Popover.Trigger>
 
   <Popover.Content
-    class="w-auto p-0 shadow-xl overflow-hidden rounded-xl border border-border"
+    class="max-h-[min(42rem,var(--bits-popover-content-available-height,80dvh))] w-auto max-w-[calc(100vw-1rem)] gap-0 overflow-hidden rounded-lg p-0"
     align="end"
+    collisionPadding={8}
   >
-    <div class="flex flex-col sm:flex-row divide-y sm:divide-y-0 sm:divide-x divide-border">
-      <div class="flex flex-col p-3.5 w-[295px] gap-2.5">
+    <div class="flex min-h-0 flex-col divide-y overflow-auto sm:flex-row sm:divide-x sm:divide-y-0">
+      <div class="flex w-[295px] max-w-full shrink-0 flex-col gap-2.5 p-3.5">
         <div class="flex items-center justify-between">
           <span class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             Выбор даты
@@ -304,14 +321,16 @@
         </div>
       </div>
 
-      <div class="flex flex-col p-3.5 w-[245px] gap-2.5 bg-muted/20">
+      <div class="flex shrink-0 flex-col gap-2.5 bg-muted/20 p-3.5 sm:w-[245px]">
         <span
           class="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground px-0.5"
         >
           Быстрые диапазоны
         </span>
 
-        <div class="flex flex-col gap-0.5 flex-1 max-h-[300px] overflow-y-auto pr-0.5">
+        <div
+          class="grid grid-cols-2 gap-0.5 sm:flex sm:max-h-[300px] sm:flex-col sm:overflow-y-auto sm:pr-0.5"
+        >
           {#each PRESETS as preset (preset.id)}
             {@const isActive = draftPreset === preset.id}
             <button
@@ -319,7 +338,7 @@
               class={cn(
                 'flex items-center justify-between px-2.5 py-1.5 text-xs rounded-md text-left transition-colors cursor-pointer',
                 isActive
-                  ? 'bg-primary/10 text-primary font-medium border-l-2 border-primary pl-2'
+                  ? 'bg-primary/10 font-medium text-primary'
                   : 'text-foreground/80 hover:bg-muted hover:text-foreground',
               )}
               onclick={() => selectPreset(preset.id)}
@@ -335,12 +354,13 @@
     </div>
 
     <div
-      class="border-t border-border bg-muted/40 p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+      class="flex shrink-0 flex-col gap-3 border-t border-border bg-muted/40 p-3 sm:flex-row sm:items-center sm:justify-between"
     >
       <div class="flex items-center gap-2 text-xs">
         <span class="text-muted-foreground font-medium">От:</span>
         <Input
           type="text"
+          aria-label="Время начала"
           inputmode="numeric"
           placeholder="00:00"
           maxlength={5}
@@ -352,6 +372,7 @@
         <span class="text-muted-foreground font-medium ml-1">До:</span>
         <Input
           type="text"
+          aria-label="Время окончания"
           inputmode="numeric"
           placeholder="23:59"
           maxlength={5}
@@ -375,5 +396,8 @@
         Применить диапазон
       </Button>
     </div>
+    {#if rangeError}
+      <p class="px-3 pb-3 text-xs text-destructive" role="alert">{rangeError}</p>
+    {/if}
   </Popover.Content>
 </Popover.Root>

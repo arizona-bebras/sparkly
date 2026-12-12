@@ -1,35 +1,17 @@
 <script lang="ts">
-  import { Eye, Trash2 } from '@lucide/svelte';
-  import type { Build } from '$proto';
+  import { Trash2 } from '@lucide/svelte';
 
-  let {
-    build,
-    onViewDetails,
-    onDelete,
-  }: {
-    build: Build;
-    onViewDetails?: () => void;
-    onDelete?: () => void;
-  } = $props();
+  let { onDelete }: { onDelete: () => void } = $props();
 </script>
 
-<div class="flex items-center justify-end gap-1">
-  <button
-    type="button"
-    onclick={onViewDetails}
-    class="inline-flex items-center justify-center size-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-    title="Сведения о сборке"
-    aria-label="Сведения о сборке"
-  >
-    <Eye class="size-4" />
-  </button>
+<div class="flex items-center justify-end">
   <button
     type="button"
     onclick={onDelete}
-    class="inline-flex items-center justify-center size-8 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+    class="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
     title="Удалить сборку"
     aria-label="Удалить сборку"
   >
-    <Trash2 class="size-4" />
+    <Trash2 class="size-4" aria-hidden="true" />
   </button>
 </div>

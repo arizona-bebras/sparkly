@@ -10,6 +10,7 @@
     errorMessage = 'Ошибка авторизации! Проверьте введённые данные',
     onSubmitAction,
     className,
+    buttonClass,
     label = 'Войти',
   }: {
     isValid: () => boolean;
@@ -18,6 +19,7 @@
     errorMessage?: string;
     onSubmitAction?: () => void;
     className?: string;
+    buttonClass?: string;
     label?: string;
   } = $props();
 </script>
@@ -25,7 +27,7 @@
 <Button
   type="submit"
   disabled={!isValid()}
-  class="w-full flex items-center justify-center gap-2"
+  class={cn('flex w-full items-center justify-center gap-2', buttonClass)}
   onclick={onSubmitAction}
 >
   <span>{label}</span>
